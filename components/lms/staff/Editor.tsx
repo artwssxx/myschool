@@ -160,7 +160,7 @@ export default function Editor({ course, baseVersion, teacherName }: { course: C
         </section>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start">
         <section className="card card-pad lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto" aria-label={t({ ru: "Структура курса", uz: "Kurs tuzilmasi" })}>
           <h2 className="mb-3 text-[16px] font-extrabold text-ink">{t({ ru: "Структура", uz: "Tuzilma" })}</h2>
           <ol className="flex flex-col gap-4">

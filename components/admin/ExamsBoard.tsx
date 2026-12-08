@@ -6,7 +6,8 @@ import { useSchool, useT } from "@/components/school/SchoolProvider";
 import type { Dir } from "@/lib/admin/dir";
 import { EXAM_DAY_LIMIT, examsOnDay, examTitle, overloadedDays, type ExamRow } from "@/lib/admin/exams";
 import { fmtDayWd, isISODate, shortName } from "@/lib/admin/format";
-import { demoId, useDemoCollection } from "@/lib/demo-store";
+import { applyDiff, demoId, useDemoCollection } from "@/lib/demo-store";
+import { EXAMS_KEY, type StaffExam } from "@/lib/staff/exams";
 import type { Bell } from "@/lib/data/helpers";
 import type { L } from "@/lib/i18n";
 import { ConfirmButton, CsvButton, Dialog, Field, Flash, Select, useAudit, useFlash, useUrlState } from "./client";
@@ -14,7 +15,16 @@ import { ADMIN_KEYS } from "./keys";
 import { Badge, EmptyRow, TD, TH } from "./ui";
 
 // Контрольные всей школы: фильтры, предупреждение о перегрузке (больше двух в день у класса),
-// перенос, отмена, добавление. Демо: ADMIN_KEYS.exams.
+// перенос, отмена, добавление. Демо: ADMIN_KEYS.exams. Связь с учителями и учениками: правки
+// учителей (staff.exams, тот же id ex-<класс>-<предмет>-<дата>) ложатся поверх, а правки
+// администрации дублируются туда же — их видят кабинеты учителя и ученика.
+
+function fromStaff(e: StaffExam, today: string): ExamRow {
+  return { id: e.id, classId: e.classId, subjectId: e.subjectId, date: e.date, period: e.period ?? 1, title: e.title, status: e.status === "cancelled" ? "cancelled" : e.date < today ? "done" : "planned", by: "teacher", teacherId: e.teacherId };
+}
+function toStaff(r: ExamRow): StaffExam {
+  return { id: r.id, classId: r.classId, subjectId: r.subjectId, teacherId: r.teacherId, kind: "control", date: r.date, period: r.period, room: "", title: r.title, note: "", status: r.status === "cancelled" ? "cancelled" : "planned" };
+}
 
 const STATUS: Record<ExamRow["status"], L> = {
   planned: { ru: "Запланирована", uz: "Rejalashtirilgan" },
@@ -27,7 +37,42 @@ export default function ExamsBoard({ seed, dir, classIds, bells, today, initial 
   const { lang } = useSchool();
   const audit = useAudit();
   const [flash, show] = useFlash();
-  const col = useDemoCollection<ExamRow>(ADMIN_KEYS.exams, seed);
+  const own = useDemoCollection<ExamRow>(ADMIN_KEYS.exams, seed);
+  const staff = useDemoCollection<StaffExam>(EXAMS_KEY, []);
+  const col = useMemo(() => {
+    // Правки учителей поверх: добавленные ими контрольные, перенос и отмена по тем же id.
+    const d = staff.diff;
+    const patches: Record<string, Partial<ExamRow>> = {};
+    for (const [id, p] of Object.entries(d.patches)) {
+      const q: Partial<ExamRow> = {};
+      if (p.date) q.date = p.date;
+      if (p.period != null) q.period = p.period;
+      if (p.title) q.title = p.title;
+      if (p.status) q.status = p.status === "cancelled" ? "cancelled" : "planned";
+      patches[id] = q;
+    }
+    const mine = new Set(own.items.map((r) => r.id));
+    const added = d.added.filter((e) => !mine.has(e.id)).map((e) => fromStaff(e, today));
+    const items = applyDiff(own.items, { added, patches, removed: d.removed });
+    return {
+      items,
+      add: (r: ExamRow) => {
+        own.add(r);
+        staff.add(toStaff(r));
+      },
+      update: (id: string, p: Partial<ExamRow>) => {
+        own.update(id, p);
+        const sp: Partial<StaffExam> = {};
+        if (p.date) sp.date = p.date;
+        if (p.period != null) sp.period = p.period;
+        if (p.title) sp.title = p.title;
+        if (p.subjectId) sp.subjectId = p.subjectId;
+        if (p.classId) sp.classId = p.classId;
+        if (p.status) sp.status = p.status === "cancelled" ? "cancelled" : "planned";
+        staff.update(id, sp);
+      },
+    };
+  }, [own, staff, today]);
   const [f, setF] = useUrlState(initial);
   const [edit, setEdit] = useState<ExamRow | "new" | null>(null);
   const [limit, setLimit] = useState(40);

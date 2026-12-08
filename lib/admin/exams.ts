@@ -55,7 +55,7 @@ export function schoolExams(data: SchoolData, school: TimetableSchool, ad: Admin
   }
   for (const c of data.controls) {
     const l = data.timetable.find((x) => x.subjectId === c.subjectId && x.weekday === weekdayOf(c.date));
-    out.push({ id: `ex-${main}-${c.subjectId}:${c.date}`, classId: main, subjectId: c.subjectId, date: c.date, period: l?.period ?? 1, title: c.title, status: c.date < data.today ? "done" : "planned", by: "teacher", teacherId: l?.teacherId ?? "" });
+    out.push({ id: `ex-${main}-${c.subjectId}-${c.date}`, classId: main, subjectId: c.subjectId, date: c.date, period: l?.period ?? 1, title: c.title, status: c.date < data.today ? "done" : "planned", by: "teacher", teacherId: l?.teacherId ?? "" });
   }
 
   // Остальные классы: учителя согласуют даты — не больше нормы в день, если есть другой день.

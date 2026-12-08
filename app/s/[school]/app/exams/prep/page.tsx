@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ExamPrepHead } from "@/components/student/ExamsBoard";
 import { MARK_KIND } from "@/components/student/bits";
 import { fmtDayWd, isISODate, one, quarterLabel, withQuery, type SearchParams } from "@/components/student/format";
@@ -22,7 +22,8 @@ export default async function ExamPrepPage({ params, searchParams }: { params: S
   const sp = await searchParams;
   const t = (s: L) => tr(lang, s);
   const subjectId = one(sp.subject);
-  if (!subjectId || !data.subjects.some((s) => s.id === subjectId)) notFound();
+  // Без предмета (или с неизвестным) — к списку контрольных, а не на 404.
+  if (!subjectId || !data.subjects.some((s) => s.id === subjectId)) redirect(`${base}/app/exams`);
   // Без даты — ближайшая контрольная по предмету (из плана школы или учителя), иначе через неделю.
   const dateQ = one(sp.date);
   const upcoming = [

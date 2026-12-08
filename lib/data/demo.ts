@@ -309,7 +309,10 @@ export function buildDemoData(school: SchoolConfig, today: string): SchoolData {
       }
       for (const st of students) {
         if (sick.has(st.id)) {
-          attendance.push({ studentId: st.id, date, period: l.period, subjectId: l.subjectId, status: dr() < 0.6 ? "excused" : "absent" });
+          // Весь день — одна причина (справка на день); dr() вызываем, чтобы не сдвигать остальные данные.
+          dr();
+          const excused = rng(`${seed}:sick:${date}:${st.id}`)() < 0.6;
+          attendance.push({ studentId: st.id, date, period: l.period, subjectId: l.subjectId, status: excused ? "excused" : "absent" });
           continue;
         }
         if (dr() < 0.008) attendance.push({ studentId: st.id, date, period: l.period, subjectId: l.subjectId, status: "late" });

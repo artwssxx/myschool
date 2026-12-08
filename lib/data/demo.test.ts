@@ -80,3 +80,20 @@ describe("справочник школы и процессы", () => {
     });
   }
 });
+
+describe("болезнь — одна причина на весь день", () => {
+  it("в день болезни все пропуски ученика либо уважительные, либо нет", () => {
+    for (const slug of ["chinor", "kelajak", "quyosh"]) {
+      const d = getSchoolData(slug, "2026-12-08");
+      const byDay = new Map<string, Set<string>>();
+      for (const a of d.attendance) {
+        if (a.status !== "excused" && a.status !== "absent") continue;
+        const k = `${a.studentId}:${a.date}`;
+        if (!byDay.has(k)) byDay.set(k, new Set());
+        byDay.get(k)!.add(a.status);
+      }
+      const excusedDays = [...byDay.entries()].filter(([, v]) => v.has("excused"));
+      for (const [k, v] of excusedDays) expect([k, [...v]]).toEqual([k, ["excused"]]);
+    }
+  });
+});
