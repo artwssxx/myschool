@@ -1,7 +1,7 @@
 import type { SchoolTheme } from "@/lib/schools/types";
 
-// Бренд самого продукта my.school (лендинг). Оформлен тем же движком тем, что и школы:
-// бирюза ташкентских куполов и шафран — цвета изразцов.
+// Бренд самого продукта my.school (лендинг). Тема для движка тем — синяя шариковая ручка,
+// бирюза изразцов, PT Serif и Golos; остальное оформление лендинга — components/landing/landing.css.
 export const PRODUCT = {
   name: "my.school",
   slug: "myschool",
@@ -20,16 +20,16 @@ export function admissionUrl(slug: string): string {
 }
 
 export const PRODUCT_THEME: SchoolTheme = {
-  primary: "#0e8a8c",
-  accent: "#f2a33a",
+  primary: "#2340a0",
+  accent: "#13807f",
   neutral: "warm",
   scheme: "light",
-  headingFont: "unbounded",
-  bodyFont: "manrope",
-  radius: "soft",
-  style: "modern",
-  pattern: "girih",
-  logo: { mark: "hex", initials: "m" },
+  headingFont: "ptserif",
+  bodyFont: "golos",
+  radius: "sharp",
+  style: "classic",
+  pattern: "grid",
+  logo: { mark: "chip", initials: "m" },
 };
 
 /** Имя Telegram-бота платформы (без @), задаётся в NEXT_PUBLIC_TELEGRAM_BOT. */

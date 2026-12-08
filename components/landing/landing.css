@@ -1,0 +1,354 @@
+/*
+  Лендинг my.school — «школа в клетку».
+  Тетрадь в клетку, синяя ручка ученика, красная ручка учителя, разлиновка журнала
+  и панджара ташкентского модернизма. Только для страницы «/»: всё внутри .ms-land.
+  Кабинеты школ эти переменные не видят — там работает движок тем.
+*/
+
+.ms-land {
+  --paper: #f5f2e9;
+  --paper-2: #ece6d6;
+  --sheet: #fbf9f3;
+  --ink: #17213f;
+  --ink-2: #3d4766;
+  --ink-3: #5c6481;
+  --pen: #2340a0;
+  --pen-deep: #1a3184;
+  --red: #d4382b;
+  --cell: rgba(35, 64, 160, 0.1);
+  --margin-line: rgba(212, 56, 43, 0.45);
+  --rule: rgba(23, 33, 63, 0.13);
+  --rule-2: rgba(23, 33, 63, 0.24);
+  --concrete: #d8cfbe;
+  --sand: #bfb4a0;
+  --shade: #a89c86;
+  --tile: #13807f;
+  --ff-serif: var(--f-ptserif), "PT Serif", Georgia, serif;
+  --ff-sans: var(--f-golos), system-ui, sans-serif;
+  --ff-mono: var(--f-jetbrains), ui-monospace, monospace;
+  /* Шаг клетки: 5 мм тетради ≈ 20px. */
+  --cell-size: 20px;
+  /* Красное поле: от левого края контейнера. */
+  --margin-x: 16px;
+
+  /* Токены движка тем — для общих компонентов (кнопки, поля, переключатель языка). */
+  --bg: var(--paper);
+  --bg-2: var(--paper-2);
+  --surface: var(--sheet);
+  --surface-2: #f0ebdf;
+  --text: var(--ink);
+  --text-2: var(--ink-2);
+  --muted: var(--ink-3);
+  --line: var(--rule);
+  --line-2: var(--rule-2);
+  --pri: var(--pen);
+  --pri-ink: #ffffff;
+  --pri-text: var(--pen);
+  --pri-soft: #e4e8f4;
+  --r-card: 4px;
+  --r-btn: 3px;
+  --r-chip: 3px;
+  --r-field: 2px;
+  --ff-head: var(--ff-serif);
+  --ff-body: var(--ff-sans);
+
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--ff-sans);
+  font-size: 16px;
+}
+
+@media (min-width: 1024px) {
+  .ms-land {
+    /* Поле в колонке «урок/время»: 32px отступ + 148px колонка + половина зазора. */
+    --margin-x: 200px;
+  }
+}
+
+.ms-serif {
+  font-family: var(--ff-serif);
+}
+.ms-mono {
+  font-family: var(--ff-mono);
+  font-feature-settings: "zero" 0;
+  letter-spacing: 0;
+}
+
+/* Заголовки — книжная антиква. */
+.ms-h1,
+.ms-h2,
+.ms-h3 {
+  font-family: var(--ff-serif);
+  font-weight: 400;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.ms-h1 {
+  font-size: 38px;
+  line-height: 1.08;
+  letter-spacing: -0.012em;
+}
+.ms-h2 {
+  font-size: 30px;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+.ms-h3 {
+  font-size: 26px;
+  line-height: 1.15;
+}
+@media (min-width: 640px) {
+  .ms-h1 {
+    font-size: 52px;
+  }
+  .ms-h2 {
+    font-size: 38px;
+  }
+  .ms-h3 {
+    font-size: 30px;
+  }
+}
+@media (min-width: 1280px) {
+  .ms-h1 {
+    font-size: 62px;
+    line-height: 1.04;
+  }
+  .ms-h2 {
+    font-size: 44px;
+  }
+}
+
+.ms-lead {
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+@media (min-width: 640px) {
+  .ms-lead {
+    font-size: 18.5px;
+  }
+}
+
+/* Ссылка синей ручкой. */
+.ms-link {
+  color: var(--pen);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: color-mix(in srgb, var(--pen) 45%, transparent);
+}
+.ms-link:hover {
+  text-decoration-color: var(--pen);
+}
+
+/* Тетрадная клетка. */
+.ms-grid {
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--cell) 1px, transparent 1px), linear-gradient(90deg, var(--cell) 1px, transparent 1px);
+  background-size: var(--cell-size) var(--cell-size);
+}
+/* Листок в линейку. */
+.ms-ruled {
+  background-image: linear-gradient(transparent calc(100% - 1px), var(--cell) calc(100% - 1px));
+  background-size: 100% 32px;
+}
+
+/*
+  Фон во всю ширину, привязанный к контейнеру: левый край — ровно на 2000px левее,
+  поэтому линии клетки совпадают с красным полем при любой ширине окна.
+*/
+.ms-bleed {
+  position: absolute;
+  inset: 0 -2000px;
+  pointer-events: none;
+}
+
+/* Красное поле. */
+.ms-margin {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--margin-x);
+  width: 1px;
+  background: var(--margin-line);
+  pointer-events: none;
+}
+
+/* Отдельный листок на столе. */
+.ms-sheet {
+  background-color: var(--sheet);
+  box-shadow:
+    0 0 0 1px rgba(23, 33, 63, 0.06),
+    0 1px 1px rgba(23, 33, 63, 0.05),
+    0 18px 30px -22px rgba(23, 33, 63, 0.45);
+}
+
+/* Пометки красной ручкой: рисуются один раз. */
+.ms-pen {
+  color: var(--red);
+  overflow: visible;
+}
+.ms-pen-draw path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: ms-draw 0.9s cubic-bezier(0.45, 0.05, 0.3, 1) 0.5s forwards;
+}
+.ms-pen-draw.ms-pen-late path {
+  animation-delay: 1.3s;
+}
+@keyframes ms-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ms-pen-draw path {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+}
+
+/* Оглавление с отточием. */
+.ms-toc-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.ms-toc-dots {
+  flex: 1 1 2rem;
+  min-width: 1.5rem;
+  border-bottom: 2px dotted var(--rule-2);
+  transform: translateY(-0.3em);
+}
+
+/* Поля заявления: линия вместо рамки. */
+.ms-line-field {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.1rem 0.35rem;
+  border: 0;
+  border-bottom: 1px solid var(--ink-2);
+  border-radius: 0;
+  background: transparent;
+  color: var(--pen);
+  font-size: 17px;
+  line-height: 1.4;
+}
+.ms-line-field::placeholder {
+  color: color-mix(in srgb, var(--ink-3) 80%, transparent);
+}
+.ms-line-field:focus {
+  outline: none;
+  border-bottom: 2px solid var(--pen);
+  padding-bottom: calc(0.35rem - 1px);
+  background: color-mix(in srgb, var(--pen) 5%, transparent);
+}
+.ms-line-field[aria-invalid="true"] {
+  border-bottom-color: var(--bad);
+}
+textarea.ms-line-field {
+  resize: vertical;
+  line-height: 32px;
+  padding-top: 0;
+  background-image: linear-gradient(transparent 31px, var(--rule-2) 31px);
+  background-size: 100% 32px;
+  background-attachment: local;
+  border-bottom: 0;
+}
+textarea.ms-line-field:focus {
+  border-bottom: 0;
+  padding-bottom: 0.35rem;
+  box-shadow: 0 2px 0 var(--pen);
+}
+
+/* Вопросы: знак + / − без кружков. */
+.ms-faq summary {
+  list-style: none;
+}
+.ms-faq summary::-webkit-details-marker {
+  display: none;
+}
+.ms-faq summary .ms-faq-sign::before {
+  content: "+";
+}
+.ms-faq[open] summary .ms-faq-sign::before {
+  content: "\2212";
+}
+
+/* Полоса панджары: модуль бетонного блока со ступенчатым проёмом. */
+.ms-panjara {
+  background-color: var(--concrete);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='64' viewBox='0 0 32 16'%3E%3Crect width='32' height='16' fill='%23D8CFBE'/%3E%3Cg fill='%23A89C86'%3E%3Cpath id='h' d='M2 2h12v2H2zM2 5h2v9H2zM5 12h9v2H5zM12 5h2v6h-2zM5 5h6v2H5zM5 8h2v3H5zM8 8h3v3H8z'/%3E%3Cuse href='%23h' transform='matrix(-1 0 0 1 32 0)'/%3E%3C/g%3E%3Cpath d='M0 .25H32M.25 0V16M16.25 0V16' stroke='%23BFB4A0' stroke-width='.5'/%3E%3C/svg%3E");
+  background-size: 128px 64px;
+  background-position: center top;
+  border-top: 4px solid var(--sand);
+  border-bottom: 4px solid var(--sand);
+}
+@media (max-width: 639px) {
+  .ms-panjara {
+    background-size: 96px 48px;
+  }
+}
+
+/* Метки печатника на пробном оттиске. */
+.ms-crop {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: var(--ink-3);
+  pointer-events: none;
+}
+.ms-crop-tl {
+  top: -26px;
+  left: -26px;
+  border-right: 1px solid;
+  border-bottom: 1px solid;
+}
+.ms-crop-tr {
+  top: -26px;
+  right: -26px;
+  border-left: 1px solid;
+  border-bottom: 1px solid;
+}
+.ms-crop-bl {
+  bottom: -26px;
+  left: -26px;
+  border-right: 1px solid;
+  border-top: 1px solid;
+}
+.ms-crop-br {
+  bottom: -26px;
+  right: -26px;
+  border-left: 1px solid;
+  border-top: 1px solid;
+}
+
+/* Таблицы-журналы: тонкая разлиновка. */
+.ms-journal {
+  border-collapse: collapse;
+  width: 100%;
+}
+.ms-journal th,
+.ms-journal td {
+  border: 1px solid var(--rule);
+  vertical-align: top;
+}
+.ms-journal thead th {
+  font-family: var(--ff-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-3);
+  text-align: left;
+  background: color-mix(in srgb, var(--paper-2) 60%, transparent);
+}
+
+/* Переключатель языка (общий компонент): на лендинге — крупнее, под палец. */
+.ms-lang button {
+  min-height: 38px;
+  min-width: 44px;
+  font-family: var(--ff-mono);
+  font-weight: 600;
+  letter-spacing: 0;
+}

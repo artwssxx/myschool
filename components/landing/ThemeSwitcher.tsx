@@ -5,17 +5,23 @@ import { useState } from "react";
 import { I } from "@/components/icons";
 import { tr, type L, type Lang } from "@/lib/i18n";
 import type { SchoolTheme } from "@/lib/schools/types";
-import { BrowserFrame, Mark } from "./kit";
+import { FONT_FAMILIES, FONT_VARS } from "@/lib/theme/fonts";
+import { Mark, ScreenFrame } from "./kit";
 import { CabinetMock } from "./mocks";
 import type { PreviewSchool } from "./preview-data";
 
-// Живая смена дизайна: выбор демо-школы мгновенно перекрашивает макет кабинета —
-// тот же код, другие 10 полей темы.
+// Пробный оттиск: выбор демо-школы перекрашивает настоящий макет кабинета —
+// тот же код, другие 10 полей темы. Рядом — паспорт образца: шрифты, цвета, конфиг.
 
-const STYLE_NOTE: Record<string, L> = {
-  classic: { ru: "Классика: синий с золотом, засечки", uz: "Klassika: ko'k va oltin, serifli shrift" },
-  modern: { ru: "Модерн: тёмная тема и неоновый лайм", uz: "Zamonaviy: qorong'i mavzu va neon laym" },
-  playful: { ru: "Игривый: коралл и мягкие формы", uz: "O'ynoqi: marjon rang va yumshoq shakllar" },
+const STYLE_NOTE: Record<SchoolTheme["style"], L> = {
+  classic: { ru: "меню в цвете школы, рамки, засечки", uz: "menyu maktab rangida, ramkalar, serifli shrift" },
+  modern: { ru: "монохром, контраст, тёмная тема", uz: "monoxrom, kontrast, qorong'i mavzu" },
+  playful: { ru: "без рамок, мягкие тени и формы", uz: "ramkasiz, yumshoq soyalar va shakllar" },
+};
+const RADIUS_NOTE: Record<SchoolTheme["radius"], L> = {
+  sharp: { ru: "строгие", uz: "qat'iy" },
+  soft: { ru: "умеренные", uz: "o'rtacha" },
+  round: { ru: "мягкие", uz: "yumshoq" },
 };
 
 export default function ThemeSwitcher({ lang, schools, rootDomain }: { lang: Lang; schools: PreviewSchool[]; rootDomain: string }) {
@@ -25,16 +31,52 @@ export default function ThemeSwitcher({ lang, schools, rootDomain }: { lang: Lan
   const cur = schools.find((s) => s.slug === slug) ?? schools[0];
   if (!cur) return null;
   const sch = scheme ?? cur.theme.scheme;
+  const th = cur.theme;
 
   const pick = (s: string) => {
     setSlug(s);
     setScheme(null);
   };
 
+  const rows: { k: L; v: React.ReactNode }[] = [
+    {
+      k: { ru: "Шрифт заголовков", uz: "Sarlavha shrifti" },
+      v: (
+        <span className="text-[17px] text-[var(--ink)]" style={{ fontFamily: `var(${FONT_VARS[th.headingFont]})`, fontWeight: 700 }}>
+          {FONT_FAMILIES[th.headingFont]}
+        </span>
+      ),
+    },
+    {
+      k: { ru: "Шрифт текста", uz: "Matn shrifti" },
+      v: (
+        <span className="text-[16px] text-[var(--ink)]" style={{ fontFamily: `var(${FONT_VARS[th.bodyFont]})` }}>
+          {FONT_FAMILIES[th.bodyFont]}
+        </span>
+      ),
+    },
+    {
+      k: { ru: "Цвета", uz: "Ranglar" },
+      v: (
+        <span className="flex flex-wrap gap-x-4 gap-y-1">
+          {[th.primary, th.accent].map((c) => (
+            <span key={c} className="ms-mono inline-flex items-center gap-1.5 text-[13px] text-[var(--ink)]">
+              <span className="h-4 w-4 flex-none border border-[var(--rule-2)]" style={{ background: c }} aria-hidden="true" />
+              {c.toUpperCase()}
+            </span>
+          ))}
+        </span>
+      ),
+    },
+    { k: { ru: "Скругления", uz: "Burchaklar" }, v: <span className="text-[15px]">{`${th.radius} — ${t(RADIUS_NOTE[th.radius])}`}</span> },
+    { k: { ru: "Характер", uz: "Xarakter" }, v: <span className="text-[15px]">{`${th.style} — ${t(STYLE_NOTE[th.style])}`}</span> },
+  ];
+
   return (
-    <div className="grid gap-5 lg:grid-cols-[300px_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr] lg:gap-x-8 lg:gap-y-4">
-      <div className="min-w-0 lg:col-start-1 lg:row-start-1">
-        <div className="grid grid-cols-3 gap-2 lg:grid-cols-1 lg:gap-2.5" role="group" aria-label={t({ ru: "Демо-школы", uz: "Demo maktablar" })}>
+    <div>
+      {/* Образцы: три демо-школы. */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="grid grid-cols-3 border-b border-[var(--rule-2)] sm:flex" role="group" aria-label={t({ ru: "Демо-школы", uz: "Demo maktablar" })}>
           {schools.map((s) => {
             const on = s.slug === cur.slug;
             return (
@@ -43,85 +85,88 @@ export default function ThemeSwitcher({ lang, schools, rootDomain }: { lang: Lan
                 type="button"
                 onClick={() => pick(s.slug)}
                 aria-pressed={on}
-                className={`flex min-h-[56px] min-w-0 flex-col items-center gap-1.5 rounded-card border px-2 py-2.5 text-center transition-colors lg:flex-row lg:items-start lg:gap-3 lg:p-3.5 lg:text-left ${
-                  on
-                    ? "border-ink bg-surface shadow-[0_10px_30px_-18px_color-mix(in_srgb,var(--text)_60%,transparent)]"
-                    : "border-line-2 bg-surface/70 hover:border-ink/40 hover:bg-surface"
+                className={`-mb-px flex min-h-12 min-w-0 items-center justify-center gap-1.5 border-b-2 px-1.5 py-2 sm:flex-none sm:gap-2 transition-colors sm:justify-start sm:px-4 ${
+                  on ? "border-[var(--ink)] text-[var(--ink)]" : "border-transparent text-[var(--ink-3)] hover:text-[var(--ink)]"
                 }`}
               >
-                <Mark theme={s.theme} size={36} />
-                <span className="min-w-0">
-                  <span className="block truncate text-[14px] font-extrabold lg:text-[15px]">{s.shortName}</span>
-                  <span className="mt-0.5 hidden text-[13px] leading-snug text-muted lg:block">{t(STYLE_NOTE[s.theme.style])}</span>
+                <Mark theme={s.theme} size={20} />
+                <span className="truncate text-[15px] min-[400px]:text-[17px] sm:text-[20px]" style={{ fontFamily: `var(${FONT_VARS[s.theme.headingFont]})`, fontWeight: 700 }}>
+                  {s.shortName}
                 </span>
-                {on && (
-                  <span className="ml-auto hidden flex-none text-pri-text lg:block">
-                    <I.CheckCircle size={18} />
-                  </span>
-                )}
               </button>
             );
           })}
         </div>
-        <p className="mt-3 text-[14px] leading-snug text-ink-2 lg:hidden">{t(STYLE_NOTE[cur.theme.style])}</p>
+        <div className="ms-mono flex self-start border border-[var(--rule-2)] p-0.5 text-[12.5px] sm:self-auto" role="group" aria-label={t({ ru: "Тема", uz: "Mavzu" })}>
+          {(["light", "dark"] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              onClick={() => setScheme(v)}
+              aria-pressed={sch === v}
+              className={`flex min-h-11 items-center gap-1.5 px-3 ${sch === v ? "bg-[var(--ink)] text-[var(--paper)]" : "text-[var(--ink-3)] hover:text-[var(--ink)]"}`}
+            >
+              {v === "light" ? <I.Sun size={14} /> : <I.Moon size={14} />}
+              {v === "light" ? t({ ru: "светлая", uz: "yorug'" }) : t({ ru: "тёмная", uz: "qorong'i" })}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="min-w-0 lg:col-start-2 lg:row-span-3 lg:row-start-1">
-        <BrowserFrame
+      {/* Пробный оттиск: метки обреза по углам и цветовая шкала снизу. */}
+      <div className="relative mt-8 sm:mt-12">
+        <span className="ms-crop ms-crop-tl hidden lg:block" aria-hidden="true" />
+        <span className="ms-crop ms-crop-tr hidden lg:block" aria-hidden="true" />
+        <span className="ms-crop ms-crop-bl hidden lg:block" aria-hidden="true" />
+        <span className="ms-crop ms-crop-br hidden lg:block" aria-hidden="true" />
+        <ScreenFrame
           url={
             <>
-              <b className="font-bold text-ink-2">{cur.slug}</b>.{rootDomain}/app
+              <b className="font-semibold text-[var(--ink)]">{cur.slug}</b>.{rootDomain}/app
             </>
           }
-          right={
-            <div className="flex flex-none rounded-btn border border-line-2 p-0.5 text-[11.5px] font-bold" role="group" aria-label={t({ ru: "Тема", uz: "Mavzu" })}>
-              {(["light", "dark"] as const).map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  onClick={() => setScheme(v)}
-                  aria-pressed={sch === v}
-                  aria-label={v === "light" ? t({ ru: "Светлая тема", uz: "Yorug' mavzu" }) : t({ ru: "Тёмная тема", uz: "Qorong'i mavzu" })}
-                  className={`flex h-7 items-center gap-1 rounded-btn px-2 ${sch === v ? "bg-ink text-surface" : "text-muted hover:text-ink"}`}
-                >
-                  {v === "light" ? <I.Sun size={13} /> : <I.Moon size={13} />}
-                  <span className="hidden sm:inline">{v === "light" ? t({ ru: "Светлая", uz: "Yorug'" }) : t({ ru: "Тёмная", uz: "Qorong'i" })}</span>
-                </button>
-              ))}
-            </div>
-          }
+          right={<span className="ms-mono hidden text-[12px] text-[var(--ink-3)] sm:inline">{t({ ru: "пробный оттиск", uz: "sinov nusxasi" })}</span>}
         >
           <div aria-live="polite" className="sr-only">
             {cur.name}
           </div>
           <CabinetMock p={cur} lang={lang} scheme={sch} />
-        </BrowserFrame>
+        </ScreenFrame>
       </div>
 
-      <div className="grid min-w-0 grid-cols-2 gap-2 lg:col-start-1 lg:row-start-2 lg:grid-cols-1">
-        <Link href={`/s/${cur.slug}/app`} className="btn btn-pri min-w-0">
-          {t({ ru: "Открыть кабинет", uz: "Kabinetni ochish" })}
-          <I.ArrowRight size={17} />
-        </Link>
-        <Link href={`/s/${cur.slug}`} className="btn btn-sec min-w-0">
-          <I.Globe size={17} />
-          {t({ ru: "Сайт школы", uz: "Maktab sayti" })}
-        </Link>
-      </div>
-
-      <div className="min-w-0 lg:col-start-1 lg:row-start-3 lg:self-end">
-        <ConfigCard theme={cur.theme} slug={cur.slug} lang={lang} />
+      {/* Паспорт образца и кусок конфига. */}
+      <div className="mt-10 grid gap-8 sm:mt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-12">
+        <div className="min-w-0">
+          <dl className="border-t border-[var(--rule-2)]">
+            {rows.map((r) => (
+              <div key={r.k.ru} className="grid grid-cols-[minmax(0,140px)_minmax(0,1fr)] items-baseline gap-4 border-b border-[var(--rule)] py-2.5 sm:grid-cols-[180px_minmax(0,1fr)]">
+                <dt className="ms-mono text-[12.5px] text-[var(--ink-3)]">{t(r.k)}</dt>
+                <dd className="min-w-0 text-[var(--ink-2)]">{r.v}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <Link href={`/s/${cur.slug}/app`} className="btn btn-pri min-h-12 px-5">
+              {t({ ru: `Открыть кабинет ${cur.shortName}`, uz: `${cur.shortName} kabinetini ochish` })}
+              <I.ArrowRight size={17} />
+            </Link>
+            <Link href={`/s/${cur.slug}`} className="btn btn-sec min-h-12 px-5">
+              {t({ ru: "Сайт школы", uz: "Maktab sayti" })}
+            </Link>
+          </div>
+        </div>
+        <ConfigSheet theme={th} slug={cur.slug} lang={lang} />
       </div>
     </div>
   );
 }
 
 /** Тема школы как есть в коде: 10 полей. */
-function ConfigCard({ theme, slug, lang }: { theme: SchoolTheme; slug: string; lang: Lang }) {
+function ConfigSheet({ theme, slug, lang }: { theme: SchoolTheme; slug: string; lang: Lang }) {
   const t = (s: L) => tr(lang, s);
-  const rows: [string, string, string?][] = [
-    ["primary", `"${theme.primary}"`, theme.primary],
-    ["accent", `"${theme.accent}"`, theme.accent],
+  const rows: [string, string][] = [
+    ["primary", `"${theme.primary}"`],
+    ["accent", `"${theme.accent}"`],
     ["neutral", `"${theme.neutral}"`],
     ["scheme", `"${theme.scheme}"`],
     ["headingFont", `"${theme.headingFont}"`],
@@ -130,32 +175,25 @@ function ConfigCard({ theme, slug, lang }: { theme: SchoolTheme; slug: string; l
     ["style", `"${theme.style}"`],
     ["pattern", `"${theme.pattern}"`],
   ];
-  const key = (k: string) => (
-    <>
-      {"  "}
-      <span className="text-acc">{k}</span>
-      <span className="text-bg/50">: </span>
-    </>
-  );
   return (
-    <div className="overflow-hidden rounded-card bg-ink text-bg">
-      <div className="flex items-center justify-between gap-3 border-b border-bg/10 px-4 py-2.5 text-[12px] text-bg/60">
-        <span className="truncate font-mono">schools/{slug}.ts</span>
+    <div className="min-w-0 border border-[var(--rule-2)] bg-[var(--sheet)]">
+      <div className="ms-mono flex items-center justify-between gap-3 border-b border-[var(--rule)] px-4 py-2 text-[12px] text-[var(--ink-3)]">
+        <span className="truncate">schools/{slug}.ts</span>
         <span className="flex-none">{t({ ru: "10 полей", uz: "10 ta maydon" })}</span>
       </div>
-      <pre className="overflow-x-auto px-4 py-3 font-mono text-[12px] leading-[1.65]">
+      <pre className="ms-mono overflow-x-auto px-4 py-3 text-[12.5px] leading-[1.7] text-[var(--ink-2)]">
         <code>
-          <span className="text-bg/60">theme</span>: {"{"}
-          {"\n"}
-          {rows.map(([k, v, swatch]) => (
+          {"theme: {\n"}
+          {rows.map(([k, v]) => (
             <span key={k}>
-              {key(k)}
-              {v},{swatch && <span className="ml-2 inline-block h-3 w-3 translate-y-[1px] rounded-[3px] ring-1 ring-bg/30" style={{ background: swatch }} aria-hidden="true" />}
-              {"\n"}
+              {"  "}
+              <span className="text-[var(--ink)]">{k}</span>: <span className="text-[var(--pen)]">{v}</span>,{"\n"}
             </span>
           ))}
-          {key("logo")}
-          {`{\n    mark: "${theme.logo.mark}", initials: "${theme.logo.initials}"\n  },\n}`}
+          {"  "}
+          <span className="text-[var(--ink)]">logo</span>: {"{ "}mark: <span className="text-[var(--pen)]">&quot;{theme.logo.mark}&quot;</span>, initials:{" "}
+          <span className="text-[var(--pen)]">&quot;{theme.logo.initials}&quot;</span>
+          {" },\n}"}
         </code>
       </pre>
     </div>

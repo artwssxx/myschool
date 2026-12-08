@@ -1,7 +1,6 @@
-import { I } from "@/components/icons";
 import { PRODUCT } from "@/lib/brand";
 import { tr, type L, type Lang } from "@/lib/i18n";
-import { Container, Eyebrow, H2 } from "./kit";
+import { H2, Lesson } from "./kit";
 
 const QA: { q: L; a: L }[] = [
   {
@@ -54,10 +53,10 @@ const QA: { q: L; a: L }[] = [
     },
   },
   {
-    q: { ru: "Будет ли приложение в Telegram?", uz: "Telegramda ilova bo'ladimi?" },
+    q: { ru: "Есть ли бот и приложение в Telegram?", uz: "Telegramda bot va ilova bormi?" },
     a: {
-      ru: "Да, кабинет появится как мини-приложение в Telegram. А пока он открывается в браузере телефона — устанавливать ничего не нужно.",
-      uz: "Ha, kabinet Telegram mini-ilovasi sifatida paydo bo'ladi. Hozircha u telefon brauzerida ochiladi — hech narsa o'rnatish shart emas.",
+      ru: "Да. У каждой школы свой бот: расписание, оценки, домашка и вечерняя сводка, а кабинет открывается прямо в Telegram как мини-приложение. Без Telegram всё работает в браузере телефона — устанавливать ничего не нужно.",
+      uz: "Ha. Har bir maktabning o'z boti bor: jadval, baholar, uy vazifasi va kechki xulosa, kabinet esa Telegramning o'zida mini-ilova sifatida ochiladi. Telegramsiz hammasi telefon brauzerida ishlaydi — hech narsa o'rnatish shart emas.",
     },
   },
 ];
@@ -65,33 +64,27 @@ const QA: { q: L; a: L }[] = [
 export default function Faq({ lang }: { lang: Lang }) {
   const t = (s: L) => tr(lang, s);
   return (
-    <section id="faq" className="scroll-mt-20 py-20 sm:py-28">
-      <Container className="grid gap-10 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-16">
-        <div>
-          <Eyebrow>{t({ ru: "Вопросы", uz: "Savollar" })}</Eyebrow>
-          <H2 className="mt-4">{t({ ru: "Частые вопросы", uz: "Ko'p beriladigan savollar" })}</H2>
-          <p className="mt-5 text-[16px] leading-relaxed text-ink-2">
-            {t({ ru: "Не нашли ответ? Оставьте заявку — ответим лично.", uz: "Javob topmadingizmi? Ariza qoldiring — shaxsan javob beramiz." })}
-          </p>
-          <a href="#contact" className="btn btn-sec mt-6">
-            {t({ ru: "Задать вопрос", uz: "Savol berish" })}
-            <I.ArrowRight size={16} />
+    <Lesson id="faq" lang={lang} bell={{ lesson: 7 }} topic={{ ru: "Вопросы", uz: "Savollar" }}>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <H2 id="faq-h">{t({ ru: "Частые вопросы", uz: "Ko'p beriladigan savollar" })}</H2>
+        <p className="text-[15.5px] text-[var(--ink-2)] sm:pb-2">
+          {t({ ru: "Не нашли ответ? ", uz: "Javob topmadingizmi? " })}
+          <a href="#contact" className="ms-link">
+            {t({ ru: "Напишите нам", uz: "Bizga yozing" })}
           </a>
-        </div>
-        <div className="border-t border-line">
-          {QA.map((x, i) => (
-            <details key={i} className="group border-b border-line" open={i === 0}>
-              <summary className="flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-4 py-4 text-[16.5px] font-extrabold leading-snug sm:text-[17.5px] [&::-webkit-details-marker]:hidden">
-                {t(x.q)}
-                <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full border border-line-2 text-ink-2 transition-transform group-open:rotate-180">
-                  <I.ChevronDown size={18} />
-                </span>
-              </summary>
-              <p className="max-w-[680px] pb-6 text-[15.5px] sm:pr-12 leading-relaxed text-ink-2">{t(x.a)}</p>
-            </details>
-          ))}
-        </div>
-      </Container>
-    </section>
+        </p>
+      </div>
+      <div className="mt-8 max-w-[880px] border-t border-[var(--rule-2)]">
+        {QA.map((x, i) => (
+          <details key={i} className="ms-faq group border-b border-[var(--rule)]" open={i < 3}>
+            <summary className="flex min-h-[60px] cursor-pointer items-start justify-between gap-5 py-4">
+              <span className="ms-serif text-[19px] font-bold leading-snug sm:text-[20px]">{t(x.q)}</span>
+              <span className="ms-faq-sign ms-mono mt-0.5 w-5 flex-none text-center text-[20px] leading-6 text-[var(--ink-3)] group-hover:text-[var(--ink)]" aria-hidden="true" />
+            </summary>
+            <p className="max-w-[720px] pb-6 text-[16px] leading-relaxed text-[var(--ink-2)] sm:pr-12">{t(x.a)}</p>
+          </details>
+        ))}
+      </div>
+    </Lesson>
   );
 }
