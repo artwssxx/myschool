@@ -100,7 +100,7 @@ Agar $b = 0$ yoki $c = 0$ bo'lsa, tenglama **to'liqsiz** deyiladi — uni umumiy
                   l("Какое из уравнений квадратное?", "Qaysi tenglama kvadrat tenglama?"),
                   [l("$5x − 2 = 0$", "$5x − 2 = 0$"), l("$x³ + x = 1$", "$x³ + x = 1$"), l("$4 − x² = 3x$", "$4 − x² = 3x$"), l("$1/x² = 4$", "$1/x² = 4$")],
                   2,
-                  { explain: l("$4 − x² = 3x$ → $−x² − 3x + 4 = 0$, здесь $a = −1 ≠ 0$.", "$4 − x² = 3x$ → $−x² − 3x + 4 = 0$, bu yerda $a = −1 ≠ 0$.") },
+                  { explain: l("$4 − x² = 3x$, $−x² − 3x + 4 = 0$, здесь $a = −1 ≠ 0$.", "$4 − x² = 3x$, $−x² − 3x + 4 = 0$, bu yerda $a = −1 ≠ 0$.") },
                 ),
                 blanksQ(
                   "def-q2",
@@ -139,12 +139,12 @@ Agar $b = 0$ yoki $c = 0$ bo'lsa, tenglama **to'liqsiz** deyiladi — uni umumiy
 - если $−c/a > 0$ — два корня: $x = ±√(−c/a)$;
 - если $−c/a < 0$ — действительных корней нет (квадрат не бывает отрицательным).
 
-Пример: $x² − 49 = 0$ → $x² = 49$ → $x = 7$ или $x = −7$. А у $x² + 4 = 0$ корней нет.
+Пример: $x² − 49 = 0$, $x² = 49$, $x = 7$ или $x = −7$. А у $x² + 4 = 0$ корней нет.
 
 **2. $c = 0$: $ax² + bx = 0$.** Выносим $x$ за скобки: $x(ax + b) = 0$. Произведение равно нулю, когда один из множителей равен нулю:
 $x = 0$ или $x = −b/a$.
 
-Пример: $x² − 5x = 0$ → $x(x − 5) = 0$ → $x = 0$ или $x = 5$.
+Пример: $x² − 5x = 0$, $x(x − 5) = 0$, $x = 0$ или $x = 5$.
 
 **3. $b = c = 0$: $ax² = 0$.** Единственный корень $x = 0$.
 
@@ -154,12 +154,12 @@ $x = 0$ или $x = −b/a$.
 - agar $−c/a > 0$ bo'lsa — ikkita ildiz: $x = ±√(−c/a)$;
 - agar $−c/a < 0$ bo'lsa — haqiqiy ildizlar yo'q (kvadrat manfiy bo'lmaydi).
 
-Misol: $x² − 49 = 0$ → $x² = 49$ → $x = 7$ yoki $x = −7$. $x² + 4 = 0$ ning esa ildizlari yo'q.
+Misol: $x² − 49 = 0$, $x² = 49$, $x = 7$ yoki $x = −7$. $x² + 4 = 0$ ning esa ildizlari yo'q.
 
 **2. $c = 0$: $ax² + bx = 0$.** $x$ ni qavsdan tashqariga chiqaramiz: $x(ax + b) = 0$. Ko'paytma ko'paytuvchilardan biri nolga teng bo'lganda nolga teng:
 $x = 0$ yoki $x = −b/a$.
 
-Misol: $x² − 5x = 0$ → $x(x − 5) = 0$ → $x = 0$ yoki $x = 5$.
+Misol: $x² − 5x = 0$, $x(x − 5) = 0$, $x = 0$ yoki $x = 5$.
 
 **3. $b = c = 0$: $ax² = 0$.** Yagona ildiz $x = 0$.
 
@@ -173,7 +173,7 @@ Misol: $x² − 5x = 0$ → $x(x − 5) = 0$ → $x = 0$ yoki $x = 5$.
                 l("Отметьте все корни уравнения $x² − 5x = 0$.", "$x² − 5x = 0$ tenglamaning barcha ildizlarini belgilang."),
                 [l("0", "0"), l("5", "5"), l("−5", "−5"), l("1/5", "1/5")],
                 [0, 1],
-                { explain: l("$x(x − 5) = 0$ → $x = 0$ или $x = 5$.", "$x(x − 5) = 0$ → $x = 0$ yoki $x = 5$.") },
+                { explain: l("$x(x − 5) = 0$, $x = 0$ или $x = 5$.", "$x(x − 5) = 0$, $x = 0$ yoki $x = 5$.") },
               ),
               single(
                 "inc-q3",
@@ -312,7 +312,7 @@ Agar $b$ juft bo'lsa, «diskriminantning choragi»ni hisoblang: $D/4 = (b/2)² �
               ),
               numberQ("cnt-q3", l("При каком $c$ уравнение $x² − 6x + c = 0$ имеет ровно один корень?", "$c$ ning qanday qiymatida $x² − 6x + c = 0$ tenglama faqat bitta ildizga ega?"), 9, 0, {
                 points: 2,
-                explain: l("$D = 36 − 4c = 0$ → $c = 9$.", "$D = 36 − 4c = 0$ → $c = 9$."),
+                explain: l("$D = 36 − 4c = 0$, $c = 9$.", "$D = 36 − 4c = 0$, $c = 9$."),
               }),
             ]),
           ],
@@ -467,14 +467,14 @@ $x² − 9x + 14 = 0$ tenglama: yig'indisi $9$ ga, ko'paytmasi $14$ ga teng ikki
                   l("Произведение двух последовательных натуральных чисел равно 132. Найдите меньшее из них.", "Ketma-ket ikki natural sonning ko'paytmasi 132 ga teng. Ularning kichigini toping."),
                   11,
                   0,
-                  { points: 2, explain: l("$x(x + 1) = 132$ → $x² + x − 132 = 0$ → $x = 11$.", "$x(x + 1) = 132$ → $x² + x − 132 = 0$ → $x = 11$.") },
+                  { points: 2, explain: l("$x(x + 1) = 132$, $x² + x − 132 = 0$, $x = 11$.", "$x(x + 1) = 132$, $x² + x − 132 = 0$, $x = 11$.") },
                 ),
                 numberQ(
                   "word-q2",
                   l("Мяч бросили вверх, его высота $h = 20t − 5t²$ метров. Через сколько секунд он упадёт на землю?", "To'p yuqoriga otildi, uning balandligi $h = 20t − 5t²$ metr. Necha sekunddan keyin u yerga tushadi?"),
                   4,
                   0,
-                  { unit: l("с", "s"), points: 2, explain: l("$20t − 5t² = 0$ → $5t(4 − t) = 0$ → $t = 4$ (момент $t = 0$ — бросок).", "$20t − 5t² = 0$ → $5t(4 − t) = 0$ → $t = 4$ ($t = 0$ — otilgan payt).") },
+                  { unit: l("с", "s"), points: 2, explain: l("$20t − 5t² = 0$, $5t(4 − t) = 0$, $t = 4$ (момент $t = 0$ — бросок).", "$20t − 5t² = 0$, $5t(4 − t) = 0$, $t = 4$ ($t = 0$ — otilgan payt).") },
                 ),
                 single(
                   "word-q3",

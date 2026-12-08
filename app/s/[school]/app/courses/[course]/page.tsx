@@ -5,6 +5,7 @@ import { I } from "@/components/icons";
 import { CourseCover } from "@/components/lms/bits";
 import { CourseActions, ProgressPanel, Syllabus, UpdatesPanel } from "@/components/lms/CourseParts";
 import { gradesLabel, LEVEL, lessonsLabel, pointsLabel, stepsLabel, workloadLabel } from "@/components/lms/labels";
+import ActiveTab from "@/components/lms/ActiveTab";
 import { LinkTabs } from "@/components/ui";
 import { getLang, schoolCtx } from "@/lib/ctx";
 import { addDays, type SchoolData } from "@/lib/data";
@@ -85,6 +86,7 @@ export default async function CoursePage({ params, searchParams }: { params: P; 
           { href: `${root}?tab=updates`, label: t({ ru: "Обновления", uz: "Yangilanishlar" }), on: tab === "updates" },
         ]}
       />
+      <ActiveTab tab={tab} />
 
       {tab === "about" && <About course={course} data={data} lang={lang} card={card} changelog={changelog} />}
       {tab === "syllabus" && <Syllabus card={card} outline={outline} base={base} />}

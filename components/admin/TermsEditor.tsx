@@ -44,7 +44,7 @@ export function BellsEditor({ bells: base }: { bells: Bell[] }) {
         </h2>
         {draft.bells && <Badge tone="acc">{t({ ru: "изменены (демо)", uz: "o'zgartirilgan (demo)" })}</Badge>}
       </div>
-      <ul className="m-0 grid list-none gap-1.5 p-0">
+      <ul className="m-0 grid grid-cols-1 list-none gap-1.5 p-0">
         {rows.map((b, i) => {
           const mine = issues.filter((x) => x.period === b.period);
           const prev = rows[i - 1];
@@ -56,9 +56,9 @@ export function BellsEditor({ bells: base }: { bells: Bell[] }) {
               )}
               <div className="flex flex-wrap items-center gap-2">
                 <span className="w-10 text-center text-[17px] font-extrabold">{b.period}</span>
-                <input type="time" className="field w-[7.5rem] tabular-nums" value={b.start} onChange={(e) => set(i, "start", e.target.value)} aria-label={t({ ru: `Начало ${b.period}-го урока`, uz: `${b.period}-dars boshlanishi` })} />
+                <input inputMode="numeric" maxLength={5} placeholder="08:00" className="field w-[5.5rem] text-center tabular-nums" value={b.start} onChange={(e) => set(i, "start", e.target.value)} aria-label={t({ ru: `Начало ${b.period}-го урока`, uz: `${b.period}-dars boshlanishi` })} />
                 <span className="text-muted">–</span>
-                <input type="time" className="field w-[7.5rem] tabular-nums" value={b.end} onChange={(e) => set(i, "end", e.target.value)} aria-label={t({ ru: `Конец ${b.period}-го урока`, uz: `${b.period}-dars tugashi` })} />
+                <input inputMode="numeric" maxLength={5} placeholder="08:45" className="field w-[5.5rem] text-center tabular-nums" value={b.end} onChange={(e) => set(i, "end", e.target.value)} aria-label={t({ ru: `Конец ${b.period}-го урока`, uz: `${b.period}-dars tugashi` })} />
                 {mine.map((x, j) => (
                   <Badge key={j} tone={x.level === "error" ? "bad" : "warn"}>
                     {t(x.text)}
@@ -154,7 +154,7 @@ export function MovedDays({ weekDays, today }: { weekDays: number; today: string
       </h2>
       <p className="mb-3 mt-0 text-[13px] text-muted">{t({ ru: "Например: занимаемся в субботу по расписанию пятницы, а пятница — выходной.", uz: "Masalan: shanba kuni juma jadvali bo'yicha o'qiymiz, juma esa dam olish kuni." })}</p>
       {list.length ? (
-        <ul className="m-0 mb-4 grid list-none gap-1.5 p-0">
+        <ul className="m-0 mb-4 grid grid-cols-1 list-none gap-1.5 p-0">
           {list.map((m) => (
             <li key={m.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-field bg-surface-2 px-3 py-2 text-[14px]">
               <span className="min-w-0 flex-1">

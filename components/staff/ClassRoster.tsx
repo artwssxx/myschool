@@ -53,11 +53,11 @@ export default function ClassRoster({
     f === "absences"
       ? `${t(FLAG[f].label)}: ${r.absences30}`
       : f === "drop"
-        ? `${t(FLAG[f].label)}: ${fmtAvg(r.avgBefore)} → ${fmtAvg(r.avgRecent)}`
+        ? `${t(FLAG[f].label)}: ${t({ ru: `было ${fmtAvg(r.avgBefore)}, стало ${fmtAvg(r.avgRecent)}`, uz: `${fmtAvg(r.avgBefore)} edi, ${fmtAvg(r.avgRecent)} bo'ldi` })}`
         : `${t(FLAG[f].label)}: ${r.openWo}`;
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
       <div className={`grid gap-3 ${sel ? "max-lg:order-2" : ""}`}>
         {flagged.length > 0 && (
           <p className="flex items-start gap-2 rounded-btn bg-warn-soft px-3 py-2 text-[14px] font-semibold text-warn">

@@ -7,7 +7,7 @@ import { classStats, defaultHead, FLAG_RULES, flagsOf, progressTable, studentFla
 import { decide, releaseErrors, releaseExcuse, reply, splitExcuses } from "./excuses";
 import { examErrors, examsSeed, makeExam, sameDayConflicts } from "./exams";
 import { filterHomework, hwCounts, newHomework, review } from "./homework";
-import { teacherNotifications } from "./notify";
+import { teacherMessages, teacherNotifications } from "./notify";
 import { baseMarks, baseStatuses, classRecords, isTaken, otherHomework, otherSubmissions, teacherWorkOffs, untakenSeed } from "./records";
 import { applyChanges, demoLessonChanges, isStudyDay, lessonKeyOf, meId, nextLessonOf, nextTeachingDay, parseLessonKey, taughtClasses, teacherLessonsBetween, teacherLessonsOn, teacherWeek } from "./schedule";
 import { addTemplate, buildWorkOffs, composeTask, DEFAULT_TEMPLATES, defaultTemplate, defaultWorkOffDue, MAX_TEMPLATES, removeTemplate, setDefaultTemplate, splitWorkOffs, updateTemplate, type WorkOffTemplate } from "./workoffs";
@@ -302,7 +302,8 @@ describe("мой класс: флаги учеников", () => {
     const st = (id: string): Student => ({ id, firstName: id, lastName: id.toUpperCase() });
     const mk = (studentId: string, date: string, value: Mark["value"]): Mark => ({ id: `${studentId}${date}${value}`, studentId, subjectId: "algebra", date, value, kind: "lesson", quarter: 2 });
     const marks = [mk("a", "2026-11-10", 5), mk("a", "2026-11-11", 5), mk("a", "2026-11-12", 5), mk("a", "2026-12-01", 3), mk("a", "2026-12-02", 4), mk("a", "2026-12-03", 3), mk("b", "2026-11-12", 4)];
-    const att = Array.from({ length: 7 }, (_, i) => ({ studentId: "b", date: `2026-12-0${i + 1}`, period: 1, subjectId: "algebra", status: "absent" as const }));
+    // 12 пропущенных уроков за 30 дней (два дня по 6 уроков) — порог флага.
+    const att = Array.from({ length: FLAG_RULES.absenceCount }, (_, i) => ({ studentId: "b", date: `2026-12-0${(i % 2) + 1}`, period: Math.floor(i / 2) + 1, subjectId: "algebra", status: "absent" as const }));
     const stats = classStats([st("a"), st("b")], marks, att, { today: "2026-12-08", quarterStart: "2026-11-09", lessonsPerDay: () => 5 });
     expect(stats[0]).toMatchObject({ avg: 4.17, grade: 4, absences30: 0, lessons30: 150, recentMarks: 3, beforeMarks: 3 });
     expect(flagsOf(stats[0], [])).toEqual(["drop"]);
@@ -398,5 +399,17 @@ describe("teacherNotifications", () => {
     expect(list.some((n) => n.kind === "lesson_change")).toBe(true);
     expect(new Set(list.map((n) => n.id)).size).toBe(list.length);
     expect([...list].sort((a, b) => b.date.localeCompare(a.date))[0].date).toBe(list[0].date);
+  });
+});
+
+describe("teacherMessages", () => {
+  it("keeps only the teacher's mail and adds bilingual demo letters", () => {
+    const d = getSchoolData("kelajak");
+    const me = d.classGroup.homeroomTeacherId;
+    const ru = teacherMessages(d, "ru");
+    const uz = teacherMessages(d, "uz");
+    expect(ru.every((m) => m.from.id === me || m.to.some((x) => x.id === me || x.id === "all"))).toBe(true);
+    expect(ru.some((m) => m.id === "msg-staff-journal" && m.to[0].id === me)).toBe(true);
+    expect(uz.find((m) => m.id === "msg-staff-journal")?.subject).toMatch(/chorak/);
   });
 });

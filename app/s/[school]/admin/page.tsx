@@ -120,7 +120,7 @@ export default async function AdminOverview({ params }: { params: SchoolParams }
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <FocusDayCard {...live} />
 
-        <section className="card card-pad">
+        <section className="card card-pad min-w-0">
           <CardHead icon={I.Activity} title={t({ ru: "Посещаемость школы за неделю", uz: "Maktabning haftalik davomati" })} href={`${root}/reports`} more={t({ ru: "Отчёт", uz: "Hisobot" })} />
           <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <span className="h-display text-[34px] tabular-nums">{pct(total.rate)}</span>
@@ -137,7 +137,7 @@ export default async function AdminOverview({ params }: { params: SchoolParams }
           />
         </section>
 
-        <section className="card card-pad">
+        <section className="card card-pad min-w-0">
           <CardHead icon={I.Chart} title={t({ ru: "Средний балл по параллелям", uz: "Parallellar bo'yicha o'rtacha baho" })} href={`${root}/reports?tab=academic`} more={t({ ru: "Успеваемость", uz: "O'zlashtirish" })} />
           <Bars
             label={t({ ru: "Средний балл по параллелям", uz: "Parallellar bo'yicha o'rtacha baho" })}
@@ -148,10 +148,10 @@ export default async function AdminOverview({ params }: { params: SchoolParams }
           <p className="mt-3 text-[12.5px] text-muted">{t({ ru: `${ad.quarter.n}-я четверть, по всем оценкам; контрольные весят вдвое.`, uz: `${ad.quarter.n}-chorak, barcha baholar bo'yicha; nazorat ishlari ikki baravar.` })}</p>
         </section>
 
-        <section className="card card-pad">
+        <section className="card card-pad min-w-0">
           <CardHead icon={I.Alert} title={t({ ru: "Не отмечена посещаемость", uz: "Davomat belgilanmagan" })} href={`${root}/reports?tab=missing`} more={t({ ru: "Все", uz: "Barchasi" })} />
           {missing.length ? (
-            <ul className="m-0 grid list-none gap-1 p-0">
+            <ul className="m-0 grid grid-cols-1 list-none gap-1 p-0">
               {missing.slice(0, 6).map((m) => {
                 const teachers = [...new Set(m.lessons.map((l) => l.teacherId))].map((id) => shortName(data.staff.find((s) => s.id === id)?.name ?? ""));
                 return (
@@ -168,9 +168,9 @@ export default async function AdminOverview({ params }: { params: SchoolParams }
           )}
         </section>
 
-        <section className="card card-pad">
+        <section className="card card-pad min-w-0">
           <CardHead icon={I.Target} title={t({ ru: `Ученики в зоне риска · ${risk.length}`, uz: `Xavf guruhidagi o'quvchilar · ${risk.length}` })} href={`${root}/students?risk=1`} more={t({ ru: "Все", uz: "Barchasi" })} />
-          <ul className="m-0 grid list-none gap-1 p-0">
+          <ul className="m-0 grid grid-cols-1 list-none gap-1 p-0">
             {risk.slice(0, 6).map((s) => (
               <li key={s.id}>
                 <Link href={`${root}/students/${s.id}`} className="flex items-start gap-3 rounded-field px-2 py-2 hover:bg-surface-2">
@@ -196,10 +196,10 @@ export default async function AdminOverview({ params }: { params: SchoolParams }
           </ul>
         </section>
 
-        <section className="card card-pad">
+        <section className="card card-pad min-w-0">
           <CardHead icon={I.Star} title={t({ ru: "Ближайшие события", uz: "Yaqin tadbirlar" })} />
           {events.length ? (
-            <ul className="m-0 grid list-none gap-2 p-0">
+            <ul className="m-0 grid grid-cols-1 list-none gap-2 p-0">
               {events.slice(0, 7).map((e, i) => (
                 <li key={i} className="flex items-start gap-3">
                   <span className="w-14 flex-none pt-0.5 text-center leading-tight">

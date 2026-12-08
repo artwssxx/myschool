@@ -30,8 +30,8 @@ export default function Shell({ role, person, headerExtra, children }: { role: R
     .map((g) => ({
       title: g.title,
       items: g.items
-        .filter((i) => role !== "student" || !i.module || school.modules.includes(i.module as ModuleKey))
-        .map((i) => ({ ...i, href: `${root}${i.path}` })),
+        .filter((i) => !i.module || school.modules.includes(i.module as ModuleKey))
+        .map((i) => ({ ...i, href: i.fromSchool ? `${base}${i.path}` : `${root}${i.path}` })),
     }))
     .filter((g) => g.items.length);
   const all = groups.flatMap((g) => g.items);

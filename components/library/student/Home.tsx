@@ -66,7 +66,7 @@ export function StudentHome() {
         </button>
       </Form>
 
-      <div className="mb-9 grid gap-5 lg:grid-cols-2">
+      <div className="mb-9 grid grid-cols-1 gap-5 lg:grid-cols-2">
         <section className="card card-pad">
           <div className="mb-2 flex items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-[14px] font-bold text-ink-2">
@@ -161,7 +161,7 @@ export function StudentHome() {
             </Link>
           </div>
           {lists.length > 0 && (
-            <ul className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <ul className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {lists.map((l) => {
                 const p = listProgress(l, read);
                 const s = l.subjectId ? lib.subject(l.subjectId) : undefined;

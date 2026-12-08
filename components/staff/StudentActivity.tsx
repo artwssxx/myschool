@@ -66,7 +66,7 @@ export default function StudentActivity({ studentId, dict, workOffsSeed, subsSee
         {mySubs.length === 0 ? (
           <p className="text-[14px] text-muted">{t({ ru: "Работ пока нет.", uz: "Hali ishlar yo'q." })}</p>
         ) : (
-          <ul className="grid gap-1">
+          <ul className="grid grid-cols-[minmax(0,1fr)] gap-1">
             {mySubs.slice(0, 10).map((s) => {
               const h = hwById.get(s.homeworkId)!;
               return (

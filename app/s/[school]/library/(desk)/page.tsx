@@ -20,7 +20,7 @@ export default async function DeskHome({ params }: { params: SchoolParams }) {
       <p className="-mt-3 mb-5 flex flex-wrap items-center gap-2 text-[14px] text-muted">
         {fmtDayLong(lang, data.today)}
         {!isOpenDay(data.today) && (
-          <span className="chip bg-warn-soft text-warn">
+          <span className="rounded-chip bg-warn-soft px-2.5 py-1 text-[13px] font-semibold leading-snug text-warn">
             {tr(lang, { ru: "Библиотека сегодня не работает", uz: "Kutubxona bugun ishlamaydi" })}
             {off ? ` (${tr(lang, off)})` : ""}
             {tr(lang, { ru: `, открываемся ${fmtDay(lang, nextOpenDay(data.today))}`, uz: `, ${fmtDay(lang, nextOpenDay(data.today))} ochilamiz` })}

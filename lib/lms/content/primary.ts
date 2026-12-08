@@ -308,21 +308,21 @@ Har bir harfning **nomi** va **tovushi** bor. *B* harfi «bi» deb ataladi, leki
                 `## Сливаем звуки
 Короткое слово читаем по звукам и соединяем их:
 
-**c – a – t** → **cat** (кошка)
+**c – a – t** = **cat** (кошка)
 
-**s – u – n** → **sun** (солнце)
+**s – u – n** = **sun** (солнце)
 
-**p – i – g** → **pig** (поросёнок)
+**p – i – g** = **pig** (поросёнок)
 
 > Сначала скажи каждый звук медленно, потом быстрее — и получится слово.`,
                 `## Tovushlarni qo'shamiz
 Qisqa so'zni tovushlar bo'yicha o'qib, ularni qo'shamiz:
 
-**c – a – t** → **cat** (mushuk)
+**c – a – t** = **cat** (mushuk)
 
-**s – u – n** → **sun** (quyosh)
+**s – u – n** = **sun** (quyosh)
 
-**p – i – g** → **pig** (cho'chqa bolasi)
+**p – i – g** = **pig** (cho'chqa bolasi)
 
 > Avval har bir tovushni sekin ayt, keyin tezroq — va so'z hosil bo'ladi.`,
               ),

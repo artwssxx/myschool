@@ -474,7 +474,10 @@ export function buildLibrary(school: SchoolConfig, data: SchoolData): LibraryWor
     const bl = allBlocks(t).filter((b) => b.kind === "p" && b.text.length > 60);
     const mk = (b: (typeof bl)[number] | undefined, color: Highlight["color"], note?: string) => {
       if (!b) return;
-      const end = Math.max(b.text.indexOf(". ") + 1, Math.min(b.text.length, 80));
+      // Короткий абзац — целиком, длинный — до конца первого предложения (или до границы слова).
+      const sentence = /[.!?»](?=\s+[А-ЯЁA-ZЎҚҒҲ«])/.exec(b.text);
+      let end = b.text.length <= 160 ? b.text.length : sentence && sentence.index < 220 ? sentence.index + 1 : b.text.lastIndexOf(" ", 120);
+      if (end < 20) end = Math.min(b.text.length, 120);
       notes.push({ id: `hl-seed-${notes.length + 1}`, editionId: reading.id, pid: b.id, start: 0, end, text: b.text.slice(0, end), color, note, created: addDays(today, -(5 - notes.length)) });
     };
     mk(bl[1], "yellow", primary ? "Zumrad hech qachon dangasalik qilmaydi." : "Проверить свой тезис по этим двум предложениям.");

@@ -186,7 +186,7 @@ export default function ChangesBoard(p: ChangesProps) {
             <EmptyRow icon={I.Calendar}>{t({ ru: "В этот день уроков нет: выходной или каникулы. Можно добавить дополнительный урок.", uz: "Bu kunda dars yo'q: dam olish yoki ta'til. Qo'shimcha dars qo'shish mumkin." })}</EmptyRow>
           </div>
         ) : list.length ? (
-          <ul className="m-0 grid list-none p-0">
+          <ul className="m-0 grid grid-cols-1 list-none p-0">
             {list.map((l, i) => {
               const s = p.dir.subjects[l.subjectId];
               const head = i === 0 || list[i - 1].classId !== l.classId;
@@ -260,7 +260,7 @@ export default function ChangesBoard(p: ChangesProps) {
                     <button type="button" className="mb-1.5 text-[13px] font-bold uppercase tracking-wide text-muted hover:text-ink" onClick={() => setQ({ date: d, period: "" })}>
                       {fmtDayWd(lang, d)}
                     </button>
-                    <ul className="m-0 grid list-none gap-1.5 p-0">
+                    <ul className="m-0 grid grid-cols-1 list-none gap-1.5 p-0">
                       {items.map((c) => (
                         <li key={c.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-field bg-surface-2 px-3 py-2">
                           <span className="min-w-[2.6rem] font-bold">{cname(c.classId)}</span>
@@ -394,7 +394,7 @@ function ChangeDialog({
             </button>
           )}
           <button type="button" className="btn btn-sec" onClick={onClose}>
-            {t({ ru: "Отмена", uz: "Bekor qilish" })}
+            {t({ ru: "Закрыть", uz: "Yopish" })}
           </button>
           <button
             type="button"
@@ -433,7 +433,7 @@ function ChangeDialog({
             {kinds.map((k) => (
               <button key={k} type="button" role="radio" aria-checked={kind === k} className={`btn ${kind === k ? "btn-pri" : "btn-sec"}`} onClick={() => setKind(k)}>
                 {k === "substitute" ? <I.User size={16} /> : k === "room" ? <I.Home size={16} /> : <I.Close size={16} />}
-                {t(CHANGE_LABEL[k])}
+                {k === "cancel" ? t({ ru: "Отменить урок", uz: "Darsni bekor qilish" }) : t(CHANGE_LABEL[k])}
               </button>
             ))}
           </div>
@@ -521,7 +521,7 @@ function ChangeDialog({
         {kind !== "cancel" && (
           <div aria-live="polite" className={`rounded-field p-3 text-[14px] ${conflicts.length ? "bg-bad-soft" : "bg-surface-2"}`}>
             {conflicts.length ? (
-              <ul className="m-0 grid list-none gap-1 p-0">
+              <ul className="m-0 grid grid-cols-1 list-none gap-1 p-0">
                 {conflicts.map((c, i) => (
                   <li key={i} className="flex items-start gap-2">
                     <span className="mt-0.5 text-bad">

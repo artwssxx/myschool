@@ -7,6 +7,7 @@ import { Chip, type Tone } from "@/components/student/bits";
 import { useHomeworkDone, useMyExcuses, useMySubmissions, useMyWorkOffs } from "@/components/student/demo";
 import type { Excuse, Homework, Subject, Submission, WorkOff } from "@/lib/data/helpers";
 import { fmtDay, type L } from "@/lib/i18n";
+import { EXCUSE_TYPE } from "@/lib/parent/labels";
 import { homeworkState, type HomeworkState } from "@/lib/parent/summary";
 
 // Живые части кабинета родителя: читают демо-правки ученика и классного руководителя
@@ -43,13 +44,6 @@ const EXCUSE_STATUS: Record<Excuse["status"], { label: L; tone: Tone }> = {
   cancelled: { label: { ru: "Отменена", uz: "Bekor qilindi" }, tone: "muted" },
 };
 
-export const EXCUSE_TYPE: Record<Excuse["type"], L> = {
-  illness: { ru: "Болезнь", uz: "Kasallik" },
-  family: { ru: "Семейные обстоятельства", uz: "Oilaviy sabablar" },
-  olympiad: { ru: "Олимпиада", uz: "Olimpiada" },
-  sport: { ru: "Соревнования", uz: "Musobaqa" },
-  other: { ru: "Другое", uz: "Boshqa" },
-};
 
 /** Справки ребёнка на обзоре: на рассмотрении и недавние. */
 export function ExcusesMini({ studentId, seed, today, href }: { studentId: string; seed: Excuse[]; today: string; href: string }) {

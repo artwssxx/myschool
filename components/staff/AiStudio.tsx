@@ -82,7 +82,7 @@ export default function AiStudio({
   const plain = (md: string) => md.replace(/^#+\s*/gm, "").replace(/\*\*(.+?)\*\*/g, "$1");
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:items-start">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:items-start">
       <form
         className="card card-pad grid gap-3"
         onSubmit={(e) => {

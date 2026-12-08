@@ -1,5 +1,7 @@
 import { dayOffReason, fmtAvg, lessonsOn } from "@/lib/data";
 import { fmtDay, fmtDayLong, tr } from "@/lib/i18n";
+import { getLibrary } from "@/lib/library/catalog";
+import { expandCopies, isOpen, overdueDays } from "@/lib/library/logic";
 import { K, linkStats, mapOf, type BotExcuse, type BotFeedback, type ExcuseDecisions } from "./store";
 import type { Btn, Screen } from "./types";
 import { app, cabinetUrl, cb, cut, esc, footer, l, NOOP, pager, paginate, screen, t, type LCtx } from "./ui";
@@ -83,16 +85,27 @@ export async function botFeedbackScreen(ctx: LCtx, page: number): Promise<Screen
   return screen(lines.join("\n"), pager("fl", pg.page, pg.pages), [app(t(ctx, l("Вся обратная связь", "Barcha fikr-mulohazalar")), cabinetUrl(ctx, "/feedback"))], footer(ctx));
 }
 
-/** Библиотекарю: книги на руках у демо-ученика и сроки. */
+/** Библиотекарю: фонд, выдачи и должники — те же данные, что на сайте (lib/library). */
 export function loansScreen(ctx: LCtx): Screen {
-  const loans = ctx.data.books.filter((b) => b.loanDue);
-  const total = ctx.data.books.reduce((s, b) => s + b.total, 0);
-  const avail = ctx.data.books.reduce((s, b) => s + b.available, 0);
+  const w = getLibrary(ctx.school, ctx.data);
+  const copies = w.editions.flatMap((e) => expandCopies(e, w.prefix)).filter((c) => c.status === "ok");
+  const open = w.loans.filter((x) => isOpen(x));
+  const late = open.filter((x) => overdueDays(x, ctx.today) > 0).sort((a, b) => a.due.localeCompare(b.due));
+  const title = (id: string) => w.editions.find((e) => e.id === id)?.title ?? "";
+  const reader = (id: string) => w.readers.find((r) => r.id === id);
   const lines = [
     `<b>${t(ctx, l("Фонд и выдача", "Fond va berish"))}</b>`,
-    tr(ctx.lang, { ru: `Наименований: ${ctx.data.books.length} · экземпляров: ${total} · на полке: ${avail}`, uz: `Nomlar: ${ctx.data.books.length} · nusxalar: ${total} · javonda: ${avail}` }),
-    "",
-    ...loans.map((b) => `«${esc(b.title)}» — ${tr(ctx.lang, { ru: "вернуть до", uz: "qaytarish" })} ${fmtDay(ctx.lang, b.loanDue!, true)}`),
+    tr(ctx.lang, {
+      ru: `Наименований: ${w.editions.length} · экземпляров: ${copies.length} · на руках: ${open.length} · просрочено: ${late.length}`,
+      uz: `Nomlar: ${w.editions.length} · nusxalar: ${copies.length} · qo'lda: ${open.length} · muddati o'tgan: ${late.length}`,
+    }),
   ];
+  if (late.length) {
+    lines.push("", `<b>${t(ctx, l("Просрочено", "Muddati o'tgan"))}</b>`);
+    for (const x of late.slice(0, 8)) {
+      const r = reader(x.readerId);
+      lines.push(`«${esc(title(x.editionId))}» — ${esc(r ? r.name : "")}${r ? ` (${esc(tr(ctx.lang, r.className))})` : ""}, ${tr(ctx.lang, { ru: "срок", uz: "muddat" })} ${fmtDay(ctx.lang, x.due, true)}`);
+    }
+  }
   return screen(lines.join("\n"), [app(t(ctx, l("Выдача и возврат", "Berish va qaytarish")), cabinetUrl(ctx, "/circulation"))], footer(ctx));
 }

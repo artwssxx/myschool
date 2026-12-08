@@ -208,7 +208,7 @@ export default function StaffBrowser({ seed, stats, dir, root, initial }: { seed
               </tbody>
             </table>
           </div>
-          <ul className="m-0 grid list-none gap-2 p-0 md:hidden">
+          <ul className="m-0 grid grid-cols-1 list-none gap-2 p-0 md:hidden">
             {list.map((s) => {
               const st = stats[s.id];
               const status = staffStatus(s);

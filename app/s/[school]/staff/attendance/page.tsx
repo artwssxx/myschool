@@ -11,7 +11,7 @@ import { fmtDayLong, plural, tr } from "@/lib/i18n";
 import { lessonKey } from "@/lib/journal";
 import { isISODate, roomLabel } from "@/lib/staff/format";
 import { baseStatuses, classNameOf, classStudents, untakenSeed } from "@/lib/staff/records";
-import { applyChanges, demoLessonChanges, isActive, meId, teacherLessonsOn } from "@/lib/staff/schedule";
+import { applyChanges, isActive, meId, teacherChangesSeed, teacherLessonsOn } from "@/lib/staff/schedule";
 import { lessonHref, staffDict } from "@/lib/staff/view";
 
 // Посещаемость по моим урокам: день (?date=) и урок (?lesson=<номер>) — в адресе. Отметки — общие
@@ -31,7 +31,7 @@ export default async function StaffAttendance({ params, searchParams }: { params
   const t = (s: { ru: string; uz: string }) => tr(lang, s);
   const me = meId(data);
   const dict = staffDict(data);
-  const changes = demoLessonChanges(data, me);
+  const changes = teacherChangesSeed(data, me);
   const dayLessons = (d: string) => applyChanges(teacherLessonsOn(data, d, me), changes, { date: d, teacherId: me, bells: data.bells });
   const teaching = (d: string) => teacherLessonsOn(data, d, me).length > 0;
 
@@ -119,7 +119,7 @@ export default async function StaffAttendance({ params, searchParams }: { params
           </Empty>
         </div>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-[280px_1fr] lg:items-start">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start">
           <nav className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 lg:flex-col lg:overflow-visible lg:pb-0" aria-label={t({ ru: "Уроки дня", uz: "Kun darslari" })}>
             {lessons.map((l) => {
               const s = subjectById(data, l.subjectId);

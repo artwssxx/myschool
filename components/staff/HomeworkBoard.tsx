@@ -99,7 +99,7 @@ export default function HomeworkBoard(p: {
         </nav>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(380px,460px)] lg:items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(380px,460px)] lg:items-start">
         <section className={sel ? "max-lg:hidden" : ""} aria-label={t({ ru: "Задания", uz: "Vazifalar" })}>
           {!hw.ready ? (
             <div className="card card-pad text-muted">{t({ ru: "Загрузка…", uz: "Yuklanmoqda…" })}</div>
@@ -360,9 +360,14 @@ function SubmissionItem({ s, name, h, grade, subjectName, onReview }: { s: Submi
           {s.status === "returned" && <Pill tone="acc" icon={I.Repeat}>{t({ ru: "на доработке", uz: "qayta ishlashda" })}</Pill>}
         </div>
       </div>
-      {(s.text || s.files.length > 0) && (
+      {(s.text || s.files.length > 0 || s.studentComment) && (
         <div className="grid gap-2 px-3 pb-3">
           {s.text && <p className="whitespace-pre-line rounded-btn bg-surface-2 px-3 py-2 text-[14px] [overflow-wrap:anywhere]">{s.text}</p>}
+          {s.studentComment && (
+            <p className="text-[13.5px] text-ink-2 [overflow-wrap:anywhere]">
+              <span className="font-semibold text-muted">{t({ ru: "Комментарий ученика", uz: "O'quvchi izohi" })}:</span> {s.studentComment}
+            </p>
+          )}
           {s.files.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {s.files.map((f) => (

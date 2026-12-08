@@ -75,9 +75,9 @@ export function FocusDayCard(p: OverviewLiveProps) {
   const list = lessons.filter((l) => l.needsTeacher || l.change).slice(0, 12);
   const cls = (id: string) => (p.dir.classes[id] ? t(p.dir.classes[id].name) : id);
   return (
-    <section className="card card-pad">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-[14px] font-bold text-ink-2">
+    <section className="card card-pad min-w-0">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2 text-[14px] font-bold text-ink-2">
           <span className="text-muted">
             <I.Swap size={17} />
           </span>
@@ -89,7 +89,7 @@ export function FocusDayCard(p: OverviewLiveProps) {
         </Link>
       </div>
       {list.length ? (
-        <ul className="m-0 grid list-none gap-1 p-0">
+        <ul className="m-0 grid grid-cols-1 list-none gap-1 p-0">
           {list.map((l) => {
             const s = p.dir.subjects[l.subjectId];
             return (

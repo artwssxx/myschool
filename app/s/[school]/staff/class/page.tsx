@@ -46,7 +46,7 @@ export default async function StaffClass({ params, searchParams }: { params: Sch
   const tiles: { v: string; l: L; tone?: string }[] = [
     { v: String(cls.students.length), l: { ru: plural(cls.students.length, "ученик", "ученика", "учеников"), uz: "o'quvchi" } },
     { v: fmtAvg(avgAll), l: { ru: "средний балл", uz: "o'rtacha baho" }, tone: "text-pri-text" },
-    { v: summary ? `${summary.attendance}%` : "—", l: { ru: "посещаемость", uz: "davomat" } },
+    { v: summary ? `${String(summary.attendance).replace(".", ",")}%` : "—", l: { ru: "посещаемость", uz: "davomat" } },
     { v: `${tg.size}/${cls.students.length}`, l: { ru: "в Telegram", uz: "Telegramda" } },
   ];
 

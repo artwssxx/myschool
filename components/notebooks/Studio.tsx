@@ -9,7 +9,7 @@ import { FLASH_KEYS, type Deck } from "@/lib/flashcards/types";
 import { fmtDay, type L } from "@/lib/i18n";
 import type { QuizQuestion } from "@/lib/notebooks/rules";
 import type { StudioItem, StudioKind } from "@/lib/notebooks/types";
-import { CiteChip, CitedText, type CiteMap } from "./Cite";
+import { CiteChip, type CiteMap } from "./Cite";
 import { askNotebook, type NotebookStore } from "./useNotebook";
 
 export const STUDIO: { kind: StudioKind; label: L; hint: L; icon: (p: { size?: number }) => React.ReactNode }[] = [
@@ -278,4 +278,3 @@ export default function Studio({ store, today, onOpen }: { store: NotebookStore;
   );
 }
 
-export { CitedText };

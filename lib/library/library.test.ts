@@ -117,8 +117,15 @@ describe("фильтры и сортировка каталога", () => {
     expect(searchCatalog([ed("b", "Bobur", []), ed("a", "Alpomish", [])], {}, "title").map((b) => b.id)).toEqual(["a", "b"]);
   });
 
-  it("скрытые издания не показываются", () => {
+  it("скрытые издания не показываются ученику, но есть в фонде у библиотекаря", () => {
     expect(searchCatalog([ed("h", "Hidden", [], { hidden: true })], {})).toEqual([]);
+    expect(searchCatalog([ed("h", "Hidden", [], { hidden: true })], { includeHidden: true }).map((e) => e.id)).toEqual(["h"]);
+  });
+
+  it("ISBN ищется с дефисами и без", () => {
+    const e = ed("i", "Some Book", [], { isbn: "978-9943-12345-6" });
+    expect(searchCatalog([e], { q: "9789943123456" }).map((x) => x.id)).toEqual(["i"]);
+    expect(searchCatalog([e], { q: "978-9943" }).map((x) => x.id)).toEqual(["i"]);
   });
 });
 

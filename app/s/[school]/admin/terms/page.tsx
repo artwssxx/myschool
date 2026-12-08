@@ -57,7 +57,7 @@ export default async function AdminTerms({ params }: { params: SchoolParams }) {
                       <td className={`${TD} font-bold`}>{t({ ru: `${q.n}-я`, uz: `${q.n}-chorak` })}</td>
                       <td className={`${TD} whitespace-nowrap`}>{fmtRange(lang, q.start, q.end)}</td>
                       <td className={TDN}>{schoolDaysIn(q.start, q.end, school.weekDays).length}</td>
-                      <td className={TD}>{cur ? <Badge tone="pri">{t({ ru: `идёт, осталось ${daysBetween(data.today, q.end)} дн.`, uz: `davom etmoqda, ${daysBetween(data.today, q.end)} kun qoldi` })}</Badge> : done ? <Badge>{t({ ru: "завершена", uz: "tugagan" })}</Badge> : null}</td>
+                      <td className={TD}>{cur ? <Badge tone="pri">{t({ ru: `идёт · ещё ${daysBetween(data.today, q.end)} дн.`, uz: `davom etmoqda · ${daysBetween(data.today, q.end)} kun` })}</Badge> : done ? <Badge>{t({ ru: "завершена", uz: "tugagan" })}</Badge> : null}</td>
                     </tr>
                   );
                 })}
@@ -66,7 +66,7 @@ export default async function AdminTerms({ params }: { params: SchoolParams }) {
           </section>
           <section className="card card-pad min-w-0">
             <CardHead icon={I.Sun} title={t({ ru: "Каникулы и праздники", uz: "Ta'tillar va bayramlar" })} />
-            <ul className="m-0 grid list-none gap-1.5 p-0 text-[14px]">
+            <ul className="m-0 grid grid-cols-1 list-none gap-1.5 p-0 text-[14px]">
               {breaks.map((b) => (
                 <li key={`b${b.n}`} className="flex flex-wrap items-center gap-x-3 gap-y-0.5 rounded-field bg-surface-2 px-3 py-2">
                   <span className="min-w-[9.5rem] font-semibold">{fmtRange(lang, b.from, b.to)}</span>

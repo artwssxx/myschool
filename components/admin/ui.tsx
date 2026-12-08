@@ -125,7 +125,7 @@ export function Columns({
 export function Bars({ items, max, format = (v: number) => String(v), label }: { items: { key: string; label: React.ReactNode; value: number | null; tone?: "pri" | "good" | "warn" | "bad" | "acc" }[]; max?: number; format?: (v: number) => string; label: string }) {
   const hi = max ?? Math.max(1, ...items.map((i) => i.value ?? 0));
   return (
-    <ul className="m-0 grid list-none gap-2.5 p-0" aria-label={label}>
+    <ul className="m-0 grid grid-cols-1 list-none gap-2.5 p-0" aria-label={label}>
       {items.map((i) => (
         <li key={i.key} className="grid grid-cols-[minmax(0,9.5rem)_1fr_3.6rem] items-center gap-2.5 text-[13.5px] sm:grid-cols-[minmax(0,12rem)_1fr_4rem]">
           <span className="min-w-0 truncate font-semibold text-ink-2">{i.label}</span>

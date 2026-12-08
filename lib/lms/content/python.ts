@@ -159,8 +159,8 @@ print(n * 2)
               [l("`//`", "`//`"), l("целочисленное деление: `7 // 2 = 3`", "butun bo'lish: `7 // 2 = 3`")],
               [l("`%`", "`%`"), l("остаток от деления: `7 % 2 = 1`", "bo'lishdagi qoldiq: `7 % 2 = 1`")],
               [l("`**`", "`**`"), l("степень: `2 ** 10 = 1024`", "daraja: `2 ** 10 = 1024`")],
-              [l("`int(\"42\")`", "`int(\"42\")`"), l("строка → целое число 42", "satr → butun son 42")],
-              [l("`str(42)`", "`str(42)`"), l("число → строка \"42\"", "son → \"42\" satri")],
+              [l("`int(\"42\")`", "`int(\"42\")`"), l("строку в целое число 42", "satrni butun son 42 ga")],
+              [l("`str(42)`", "`str(42)`"), l("число в строку \"42\"", "sonni \"42\" satriga")],
               [l("`type(x)`", "`type(x)`"), l("тип значения", "qiymat turi")],
             ]),
             quiz("var-quiz", l("Переменные и типы", "O'zgaruvchilar va turlar"), [
@@ -332,7 +332,7 @@ for i in range(5):
 
 - \`range(n)\` — от 0 до n − 1;
 - \`range(a, b)\` — от a до b − 1;
-- \`range(a, b, step)\` — с шагом: \`range(0, 10, 2)\` → \`0 2 4 6 8\`.
+- \`range(a, b, step)\` — с шагом: \`range(0, 10, 2)\` даёт \`0 2 4 6 8\`.
 
 ### Накопление суммы
 ~~~python
@@ -350,7 +350,7 @@ for i in range(5):
 
 - \`range(n)\` — 0 dan n − 1 gacha;
 - \`range(a, b)\` — a dan b − 1 gacha;
-- \`range(a, b, step)\` — qadam bilan: \`range(0, 10, 2)\` → \`0 2 4 6 8\`.
+- \`range(a, b, step)\` — qadam bilan: \`range(0, 10, 2)\` natijasi \`0 2 4 6 8\`.
 
 ### Yig'indini to'plash
 ~~~python

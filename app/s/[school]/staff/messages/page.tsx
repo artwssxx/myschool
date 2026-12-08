@@ -6,6 +6,7 @@ import { getLang, schoolCtx, type SchoolParams } from "@/lib/ctx";
 import { STAFF_ROLE_LABEL } from "@/lib/data/directory";
 import { tr } from "@/lib/i18n";
 import { fullName } from "@/lib/staff/format";
+import { teacherMessages } from "@/lib/staff/notify";
 import { meId } from "@/lib/staff/schedule";
 
 // Почта учителя: письма, где он отправитель или получатель. Контакты — ученики и родитель класса,
@@ -19,7 +20,7 @@ export default async function StaffMessages({ params }: { params: SchoolParams }
   const { lang, data } = await schoolCtx(params);
   const me = meId(data);
   const myName = data.staff.find((s) => s.id === me)?.name ?? "";
-  const mine = data.messages.filter((m) => m.from.id === me || m.to.some((x) => x.id === me));
+  const mine = teacherMessages(data, lang, me);
   const cls = tr(lang, data.classGroup.name);
   const child = data.classGroup.students.find((s) => data.parent.childIds.includes(s.id));
   const contacts: MailContact[] = [

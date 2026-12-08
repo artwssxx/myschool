@@ -62,7 +62,7 @@ export function DeskOverview() {
         <Tile label={t({ ru: "Брони", uz: "Bronlar" })} value={ready.length} tone={ready.length ? "warn" : "ink"} hint={t({ ru: `готовы к выдаче; в очереди: ${waiting.length}`, uz: `berishga tayyor; navbatda: ${waiting.length}` })} href={deskHref(base, "/circulation")} icon={I.Clock} />
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Section title={t({ ru: "Отложено на полке выдачи", uz: "Berish javonida kutmoqda" })} icon={I.Clock} href={deskHref(base, "/circulation")} more={t({ ru: "Выдача", uz: "Berish" })}>
           {ready.length ? (
             <ul>

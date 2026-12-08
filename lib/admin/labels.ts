@@ -91,3 +91,12 @@ export function roomLabel(room: string): L {
   if (room === "Music") return { ru: "Музыкальный класс", uz: "Musiqa xonasi" };
   return { ru: `каб. ${room}`, uz: `${room}-xona` };
 }
+
+/** Роли для лимитов ИИ. */
+export const AI_ROLE_LABEL: Record<"student" | "parent" | "teacher" | "admin" | "guest", L> = {
+  student: { ru: "Ученики", uz: "O'quvchilar" },
+  parent: { ru: "Родители", uz: "Ota-onalar" },
+  teacher: { ru: "Учителя", uz: "O'qituvchilar" },
+  admin: { ru: "Администрация", uz: "Ma'muriyat" },
+  guest: { ru: "Гости (бот)", uz: "Mehmonlar (bot)" },
+};

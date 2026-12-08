@@ -137,7 +137,7 @@ export default function RolesBoard({ seed, logins, root, initial, meId }: { seed
               </table>
             </div>
           </section>
-          <ul className="m-0 grid list-none gap-2.5 p-0 md:hidden">
+          <ul className="m-0 grid grid-cols-1 list-none gap-2.5 p-0 md:hidden">
             {people.map((s) => (
               <li key={s.id} className={`card card-pad ${s.blocked ? "opacity-80" : ""}`}>
                 <div className="flex items-center gap-3">
@@ -292,7 +292,7 @@ function RolesDialog({ s, me, onClose, onSave }: { s: AdminStaff; me: boolean; o
           {add.length > 0 && (
             <div>
               <div className="mb-1 text-[12.5px] font-bold uppercase tracking-wider text-good">{t({ ru: "Выдать", uz: "Berish" })}</div>
-              <ul className="m-0 grid list-none gap-1 p-0">
+              <ul className="m-0 grid grid-cols-1 list-none gap-1 p-0">
                 {add.map((r) => (
                   <li key={r}>
                     <b>{t(ROLE_LABEL[r])}</b> <span className="text-muted">— {t(ROLE_HINT[r])}</span>
@@ -304,7 +304,7 @@ function RolesDialog({ s, me, onClose, onSave }: { s: AdminStaff; me: boolean; o
           {del.length > 0 && (
             <div>
               <div className="mb-1 text-[12.5px] font-bold uppercase tracking-wider text-bad">{t({ ru: "Снять", uz: "Olish" })}</div>
-              <ul className="m-0 grid list-none gap-1 p-0">
+              <ul className="m-0 grid grid-cols-1 list-none gap-1 p-0">
                 {del.map((r) => (
                   <li key={r}>
                     <b>{t(ROLE_LABEL[r])}</b> <span className="text-muted">— {t({ ru: "доступ к разделам роли закроется сразу", uz: "rol bo'limlariga kirish darhol yopiladi" })}</span>

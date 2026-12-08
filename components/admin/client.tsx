@@ -255,7 +255,7 @@ export function CopyButton({ text, label, className = "btn btn-sec" }: { text: s
 /** Поле формы с подписью. */
 export function Field({ label, children, hint, className = "" }: { label: string; children: React.ReactNode; hint?: React.ReactNode; className?: string }) {
   return (
-    <label className={`grid gap-1.5 ${className}`}>
+    <label className={`grid content-start gap-1.5 ${className}`}>
       <span className="text-[12.5px] font-bold uppercase tracking-wider text-muted">{label}</span>
       {children}
       {hint && <span className="text-[12.5px] leading-snug text-muted">{hint}</span>}

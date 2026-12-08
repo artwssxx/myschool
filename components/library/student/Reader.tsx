@@ -710,7 +710,7 @@ export function Reader({ edition, text, startChapter }: { edition: { id: string;
         <div className="min-w-0 flex-1">
           <div className="mb-1 flex items-center justify-between gap-2 text-[12px] font-semibold tabular-nums text-muted">
             <span>{paged ? t({ ru: `Стр. ${page + 1} из ${pages}`, uz: `${pages} dan ${page + 1}-sahifa` }) : t({ ru: `Прочитано ${shownPct}%`, uz: `${shownPct}% o'qildi` })}</span>
-            <span>{progress?.seconds ? fmtDuration(progress.seconds, lang) : progress?.started ? fmtDay(lang, progress.started, true) : ""}</span>
+            <span>{progress?.seconds ? fmtDuration(progress.seconds, lang) : progress?.started ? t({ ru: `начато ${fmtDay(lang, progress.started, true)}`, uz: `${fmtDay(lang, progress.started, true)} boshlangan` }) : ""}</span>
           </div>
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
             <div className="h-full rounded-full bg-pri transition-[width]" style={{ width: `${paged ? ((page + 1) / pages) * 100 : shownPct}%` }} />

@@ -88,7 +88,7 @@ export function HoldItem({ hold, flash }: { hold: Hold; flash: (m: string, tone?
         <div className="truncate text-[13px] text-muted">{e.authors.join(", ")}</div>
         <div className="mt-1.5">
           {ready ? (
-            <span className="chip bg-good-soft text-good">
+            <span className="chip h-auto whitespace-normal bg-good-soft py-1 text-good">
               <I.CheckCircle size={13} />
               {t({ ru: `Ждёт вас до ${fmtDay(lang, hold.readyUntil!)} · полка выдачи`, uz: `${fmtDay(lang, hold.readyUntil!)}gacha sizni kutadi` })}
             </span>

@@ -72,7 +72,7 @@ export function SuggestBook({ initialTitle }: { initialTitle: string }) {
   return (
     <>
       {flashNode}
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
         <form onSubmit={submit} className="card card-pad flex flex-col gap-4" noValidate>
           <div>
             <h2 className="text-[18px] font-bold">{t({ ru: "Какой книги не хватает?", uz: "Qaysi kitob yetishmayapti?" })}</h2>
@@ -100,7 +100,7 @@ export function SuggestBook({ initialTitle }: { initialTitle: string }) {
               </ul>
             </div>
           )}
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label className="flex flex-col gap-1.5">
               <span className="text-[13.5px] font-bold">{t({ ru: "Автор", uz: "Muallif" })}</span>
               <input className="field" value={author} onChange={(e) => setAuthor(e.target.value.slice(0, 120))} />

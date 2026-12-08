@@ -272,7 +272,7 @@ export default function Player({
             <section className="card card-pad min-w-0" aria-live="polite">
               <div className="mb-3 flex items-center gap-2 text-[12.5px] font-bold uppercase tracking-wide text-muted">
                 <KindIcon kind={block?.kind ?? "text"} size={15} />
-                {t({ ru: `Шаг ${step + 1} из ${lesson.blocks.length}`, uz: `${lesson.blocks.length} dan ${step + 1}-qadam` })} · {block ? t(KIND[block.kind]) : ""}
+                {t({ ru: `Шаг ${step + 1} из ${lesson.blocks.length}`, uz: `Qadam ${step + 1} / ${lesson.blocks.length}` })} · {block ? t(KIND[block.kind]) : ""}
               </div>
               {block && <StepView key={block.id} block={block} st={st} api={api} tc={tc} t={t} ui={ui} preview={preview} />}
             </section>

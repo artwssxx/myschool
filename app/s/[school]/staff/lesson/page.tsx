@@ -10,7 +10,7 @@ import { tr, type L } from "@/lib/i18n";
 import { examsSeed } from "@/lib/staff/exams";
 import { fmtDayFull, isISODate, mondayOf } from "@/lib/staff/format";
 import { baseMarks, baseStatuses, baseTopic, classNameOf, classStudents, mainHomework, otherHomework, teacherSubmissions, teacherWorkOffs, untakenSeed } from "@/lib/staff/records";
-import { demoLessonChanges, meId, nextLessonOf, prevLessonOf, teacherLessonsBetween, teacherLessonsOn } from "@/lib/staff/schedule";
+import { meId, teacherChangesSeed, nextLessonOf, prevLessonOf, teacherLessonsBetween, teacherLessonsOn } from "@/lib/staff/schedule";
 import { lessonHref, staffDict } from "@/lib/staff/view";
 import { addDays } from "@/lib/data/helpers";
 
@@ -98,7 +98,7 @@ export default async function StaffLesson({ params, searchParams }: { params: Sc
         untaken={untakenSeed(data).has(lesson.key)}
         nextLesson={next ? { date: next.date, period: next.period } : null}
         siblings={siblings.map((l) => ({ key: l.key, classId: l.classId, date: l.date, period: l.period }))}
-        changesSeed={demoLessonChanges(data).filter((c) => c.date === lesson.date)}
+        changesSeed={teacherChangesSeed(data).filter((c) => c.date === lesson.date)}
         hwSeed={hwAll}
         subsSeed={teacherSubmissions(data).filter((s) => hwIds.has(s.homeworkId))}
         workOffsSeed={teacherWorkOffs(data).filter((w) => w.date === lesson.date && ids.has(w.studentId))}

@@ -5,7 +5,7 @@ import { addDays, dayOffReason, nowTashkentHM } from "@/lib/data";
 import { fmtDayLong, tr, type L } from "@/lib/i18n";
 import { examsSeed } from "@/lib/staff/exams";
 import { mainHomework, otherHomework, teacherSubmissions, teacherWorkOffs, untakenSeed } from "@/lib/staff/records";
-import { demoLessonChanges, meId, nextTeachingDay, taughtClasses, teacherLessonsBetween, teacherLessonsOn } from "@/lib/staff/schedule";
+import { meId, teacherChangesSeed, nextTeachingDay, taughtClasses, teacherLessonsBetween, teacherLessonsOn } from "@/lib/staff/schedule";
 import { staffDict, studentIndex } from "@/lib/staff/view";
 
 // «Сегодня» учителя: текущий/следующий урок с быстрыми действиями, уроки дня со значками,
@@ -58,7 +58,7 @@ export default async function StaffToday({ params }: { params: SchoolParams }) {
         nextLessons={nextLessons}
         recent={teacherLessonsBetween(data, addDays(today, -7), addDays(today, -1))}
         untaken={[...untakenSeed(data)]}
-        changesSeed={demoLessonChanges(data)}
+        changesSeed={teacherChangesSeed(data)}
         hwMain={mainHomework(data).filter((h) => h.assigned >= addDays(today, -7))}
         hwOther={otherHomework(data).filter((h) => h.assigned >= addDays(today, -7))}
         excusesSeed={data.excuses.filter((e) => homeroom.includes(e.studentId) && e.status === "pending")}

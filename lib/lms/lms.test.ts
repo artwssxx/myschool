@@ -11,6 +11,7 @@ import { certCode, courseStats, dueStatus, isCertCode, lessonStats, makeDueDates
 import type { CourseState, MatchQ, OrderQ, PublicQuestion, Review } from "./types";
 import { youtubeEmbed, youtubeId, youtubeStart } from "./youtube";
 import { callLabel, WORKER_SOURCE } from "./code";
+import { courseSummary, isMine, staffCourseData, teacherClasses } from "./staff";
 
 const l = (ru: string, uz = ru) => ({ ru, uz });
 const SEED = "test-seed";
@@ -424,4 +425,35 @@ describe("запуск кода (исходник воркера)", () => {
     expect(callLabel("greet", ["Aziz"])).toBe('greet("Aziz")');
     expect(callLabel("average", [[5, 4]])).toBe("average([5,4])");
   });
+});
+
+describe("кабинет учителя", () => {
+  for (const slug of ["chinor", "kelajak", "quyosh"]) {
+    it(`${slug}: классы учителя, прогресс класса без ответов, очередь проверки`, () => {
+      const school = getSchool(slug)!;
+      const data = getSchoolData(school);
+      const courses = coursesFor(school);
+      const as = seedAssignments(courses, data);
+      const me = data.classGroup.homeroomTeacherId;
+      const classes = teacherClasses(data, me);
+      expect(classes.some((c) => c.id === data.classGroup.id)).toBe(true);
+      // Второй класс для первого курса — подходящего возраста.
+      const first = courses.find((c) => c.id === as[0].courseId)!;
+      for (const a of as.filter((x) => x.courseId === first.id)) expect(Math.abs(data.classes.find((c) => c.id === a.classId)!.grade - data.classGroup.grade)).toBeLessThanOrEqual(2);
+      const d = staffCourseData(slug, first, classes, as, data, "ru", "T");
+      expect(Object.keys(d.states).length).toBeGreaterThan(0);
+      // Демо-ученик в прогрессе класса не моделируется — его прогресс в браузере.
+      for (const m of Object.values(d.states)) expect(m[data.me.id]).toBeUndefined();
+      // В состояниях учеников нет правильных ответов курса.
+      const json = JSON.stringify(d.states);
+      for (const q of first.modules.flatMap((m) => m.lessons).flatMap((l) => l.blocks).flatMap((b) => (b.kind === "quiz" ? b.questions : []))) {
+        if (q.type === "text") for (const a of q.accept.filter((x) => x.length > 3)) expect(json.includes(`"${a}"`)).toBe(false);
+      }
+      expect(Object.values(d.reviews).every((r) => r.status === "accepted" || r.comment.length > 0)).toBe(true);
+      const sum = courseSummary(first, d);
+      expect(sum.students).toBeGreaterThan(10);
+      expect(sum.avgPct).toBeGreaterThan(0);
+      expect(isMine(first, data, me, as)).toBe(true);
+    });
+  }
 });

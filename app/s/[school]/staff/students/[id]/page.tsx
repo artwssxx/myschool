@@ -75,8 +75,8 @@ export default async function StaffStudent({ params }: { params: Params }) {
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
-        <div className="grid gap-4">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
           <section className="card card-pad">
             <CardHead icon={I.Chart} title={t({ ru: `Оценки по моим предметам · ${quarter.n} четверть`, uz: `Mening fanlarim bo'yicha baholar · ${quarter.n}-chorak` })} />
             <ul className="grid gap-3">
@@ -86,7 +86,7 @@ export default async function StaffStudent({ params }: { params: Params }) {
                 const g = quarterGrade(avg);
                 return (
                   <li key={s.id} className="rounded-btn border border-line p-3">
-                    <div className="flex items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                       <span className="text-[15px] font-bold">
                         <SubjectDot subject={s} label={tr(lang, s.name)} />
                       </span>
@@ -135,7 +135,7 @@ export default async function StaffStudent({ params }: { params: Params }) {
           <StudentActivity studentId={sid} dict={staffDict(data)} workOffsSeed={teacherWorkOffs(data, me)} subsSeed={teacherSubmissions(data, me).filter((s) => s.studentId === sid)} homework={myHw} />
         </div>
 
-        <div className="grid gap-4">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
           <section className="card card-pad">
             <CardHead icon={I.CheckCircle} title={t({ ru: "Посещаемость за 30 дней", uz: "30 kunlik davomat" })} />
             <div className="grid grid-cols-3 gap-2">

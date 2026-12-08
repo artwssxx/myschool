@@ -45,7 +45,7 @@ export function Circulation({ initReader, initQuery }: { initReader?: string; in
   return (
     <>
       {flashNode}
-      <div className="mb-5 grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="mb-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <section className="card card-pad" aria-labelledby="c-reader">
           <h2 id="c-reader" className="mb-2 flex items-center gap-2 text-[15px] font-bold">
             <I.User size={17} />
@@ -117,7 +117,7 @@ function ReaderHead({ reader, onClear }: { reader: Reader; onClear: () => void }
   const lib = useLib();
   const cls = lib.seed.classes.find((c) => c.id === reader.classId);
   return (
-    <div className="flex flex-wrap items-start gap-3">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
       <div className="min-w-0 flex-1">
         <div className="text-[19px] font-bold leading-tight">{reader.name}</div>
         <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px] text-muted">
@@ -142,7 +142,7 @@ function ReaderHead({ reader, onClear }: { reader: Reader; onClear: () => void }
           )}
         </div>
       </div>
-      <button type="button" className="btn btn-sec flex-none" onClick={onClear}>
+      <button type="button" className="btn btn-sec flex-none self-start" onClick={onClear}>
         <I.Swap size={16} />
         {t({ ru: "Другой читатель", uz: "Boshqa kitobxon" })}
       </button>
@@ -155,7 +155,7 @@ function QuickReturn({ flash }: { flash: (m: string, tone?: "good" | "bad" | "wa
   const t = useT();
   const lib = useLib();
   const [inv, setInv] = useState("");
-  const [last, setLast] = useState<{ loan: Loan; next?: string } | null>(null);
+  const [last, setLast] = useState<{ loan: Loan; before: string[] } | null>(null);
   const submit = (ev: React.FormEvent) => {
     ev.preventDefault();
     const id = normInv(inv, lib.seed.prefix);
@@ -166,10 +166,10 @@ function QuickReturn({ flash }: { flash: (m: string, tone?: "good" | "bad" | "wa
       flash(copy ? t({ ru: `${id} не числится на руках`, uz: `${id} qo'lda deb hisoblanmaydi` }) : t(ISSUE_ERROR.noCopy), "warn");
       return;
     }
-    const before = new Set(lib.holds.filter((h) => h.editionId === loan.editionId && holdState(h, lib.today) === "ready").map((h) => h.id));
+    const before = lib.holds.filter((h) => h.editionId === loan.editionId && holdState(h, lib.today) === "ready").map((h) => h.id);
     lib.act.returnLoan(loan.id);
     setInv("");
-    setLast({ loan, next: before.size ? undefined : "check" });
+    setLast({ loan, before });
     const late = overdueDays(loan, lib.today);
     flash(
       late > 0
@@ -179,7 +179,7 @@ function QuickReturn({ flash }: { flash: (m: string, tone?: "good" | "bad" | "wa
     );
   };
   // Если на книгу была очередь, после возврата первый в ней получает готовую бронь.
-  const nextHold = last ? lib.holds.find((h) => h.editionId === last.loan.editionId && holdState(h, lib.today) === "ready" && h.readyUntil && h.closed === undefined && h.created <= lib.today && lib.reader(h.readerId)) : undefined;
+  const nextHold = last ? lib.holds.find((h) => h.editionId === last.loan.editionId && holdState(h, lib.today) === "ready" && !last.before.includes(h.id)) : undefined;
   return (
     <section className="card card-pad" aria-labelledby="c-return">
       <h2 id="c-return" className="mb-2 flex items-center gap-2 text-[15px] font-bold">
@@ -237,7 +237,7 @@ function ReaderDesk({ reader, flash }: { reader: Reader; flash: (m: string, tone
   };
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start">
       <div className="flex min-w-0 flex-col gap-5">
         {late.length > 0 && (
           <div className="flex items-start gap-3 rounded-card bg-bad-soft p-4 text-[14px] text-bad" role="alert">
@@ -422,7 +422,7 @@ function IssueBox({ reader, onHandCount, flash }: { reader: Reader; onHandCount:
   const invCheck = invId ? canIssue(invId, reader.id, state, lib.today) : null;
   const invCopy = invId ? lib.copies.find((c) => c.id === invId) : undefined;
   const results = useMemo(
-    () => (!looksInv && q.trim().length >= 2 ? searchCatalog(lib.editions.filter((e) => e.inv), { q } as never, "relevance", { subjectNames: lib.subjectNames }).slice(0, 6) : []),
+    () => (!looksInv && q.trim().length >= 2 ? searchCatalog(lib.editions.filter((e) => e.inv), { q, includeHidden: true }, "relevance", { subjectNames: lib.subjectNames }).slice(0, 6) : []),
     [q, looksInv, lib.editions, lib.subjectNames],
   );
 
@@ -580,7 +580,7 @@ function NoReader({ flash, onPick }: { flash: (m: string, tone?: "good" | "bad" 
     .sort((a, b) => b.id.localeCompare(a.id))
     .slice(0, 12);
   return (
-    <div className="grid gap-5 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
       <section className="card card-pad">
         <h2 className="mb-2 text-[15px] font-bold">
           {t({ ru: "Брони к выдаче", uz: "Berishga tayyor bronlar" })} <span className="font-semibold text-muted">{ready.length}</span>

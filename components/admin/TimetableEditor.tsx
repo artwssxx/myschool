@@ -220,7 +220,7 @@ export default function TimetableEditor(p: TimetableProps) {
       {view === "vacant" ? (
         <section className="card card-pad">
           {problems.length ? (
-            <ul className="m-0 grid list-none gap-2 p-0">
+            <ul className="m-0 grid grid-cols-1 list-none gap-2 p-0">
               {problems.map((x, i) => (
                 <li key={`${keyOf(x.l)}:${x.why}:${i}`} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-line pb-2 last:border-0 last:pb-0">
                   <span className="min-w-[7.5rem] text-[13.5px] text-muted">
@@ -537,7 +537,7 @@ function LessonDialog({
 
         <div aria-live="polite" className={`rounded-field p-3 text-[14px] ${conflicts.length ? "bg-bad-soft" : "bg-good-soft"}`}>
           {conflicts.length ? (
-            <ul className="m-0 grid list-none gap-1.5 p-0">
+            <ul className="m-0 grid grid-cols-1 list-none gap-1.5 p-0">
               {conflicts.map((c, i) => (
                 <li key={i} className="flex items-start gap-2 text-bad">
                   <span className="mt-0.5 flex-none">

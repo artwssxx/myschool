@@ -108,7 +108,7 @@ export default async function AdminStudent({ params, searchParams }: { params: P
           <section className="card card-pad">
             <CardHead icon={I.FileText} title={t({ ru: "Справки", uz: "Arizalar" })} href={`${root}/excuses?q=${encodeURIComponent(st.lastName)}`} more={t({ ru: "Все", uz: "Barchasi" })} />
             {excuses.length ? (
-              <ul className="m-0 grid list-none gap-2 p-0">
+              <ul className="m-0 grid grid-cols-1 list-none gap-2 p-0">
                 {excuses.slice(0, 5).map((e) => (
                   <li key={e.id} className="flex flex-wrap items-center gap-2 text-[14px]">
                     <span className="min-w-[7.5rem] font-semibold tabular-nums">{e.from === e.to ? fmtDay(lang, e.from) : `${fmtDay(lang, e.from, true)} – ${fmtDay(lang, e.to, true)}`}</span>
@@ -123,7 +123,7 @@ export default async function AdminStudent({ params, searchParams }: { params: P
             <div className="mt-5">
               <CardHead icon={I.Repeat} title={t({ ru: "Отработки", uz: "Qayta topshirishlar" })} />
               {workOffs.length ? (
-                <ul className="m-0 grid list-none gap-2 p-0">
+                <ul className="m-0 grid grid-cols-1 list-none gap-2 p-0">
                   {workOffs.slice(0, 5).map((w) => (
                     <li key={w.id} className="flex flex-wrap items-center gap-2 text-[14px]">
                       <span className="h-2.5 w-2.5 flex-none rounded-full" style={{ background: subj(w.subjectId).color }} aria-hidden="true" />
@@ -150,7 +150,7 @@ export default async function AdminStudent({ params, searchParams }: { params: P
         {Array.from({ length: school.weekDays }, (_, wd) => (
           <section key={wd} className="card card-pad">
             <h3 className="mb-2 text-[15px] font-bold">{WEEKDAYS[lang][wd]}</h3>
-            <ul className="m-0 grid list-none gap-1.5 p-0">
+            <ul className="m-0 grid grid-cols-1 list-none gap-1.5 p-0">
               {lessons
                 .filter((l) => l.weekday === wd)
                 .sort((a, b) => a.period - b.period)

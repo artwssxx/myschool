@@ -100,8 +100,8 @@ console.log(\`Salom, \${name}!\`); // Salom, Aziz!
               "decl-code",
               l("Приветствие", "Salomlashish"),
               l(
-                "Напишите функцию `greet(name)`, которая возвращает строку `Salom, <имя>!`. Например, `greet(\"Aziz\")` → `\"Salom, Aziz!\"`.",
-                "`greet(name)` funksiyasini yozing, u `Salom, <ism>!` satrini qaytarsin. Masalan, `greet(\"Aziz\")` → `\"Salom, Aziz!\"`.",
+                "Напишите функцию `greet(name)`, которая возвращает строку `Salom, <имя>!`. Например, `greet(\"Aziz\")` возвращает `\"Salom, Aziz!\"`.",
+                "`greet(name)` funksiyasini yozing, u `Salom, <ism>!` satrini qaytarsin. Masalan, `greet(\"Aziz\")` `\"Salom, Aziz!\"` qaytaradi.",
               ),
               "function greet(name) {\n  // ваш код\n}\n",
               "greet",
@@ -294,7 +294,7 @@ Ularni zanjir qilib ulash mumkin: \`nums.filter(...).map(...)\`.`,
             code(
               "mf-code",
               l("Квадраты чётных", "Juft sonlar kvadratlari"),
-              l("Напишите `evenSquares(arr)`: верните квадраты только чётных чисел, в том же порядке. `[1, 2, 3, 4]` → `[4, 16]`.", "`evenSquares(arr)` ni yozing: faqat juft sonlarning kvadratlarini shu tartibda qaytaring. `[1, 2, 3, 4]` → `[4, 16]`."),
+              l("Напишите `evenSquares(arr)`: верните квадраты только чётных чисел, в том же порядке. Для `[1, 2, 3, 4]` ответ — `[4, 16]`.", "`evenSquares(arr)` ni yozing: faqat juft sonlarning kvadratlarini shu tartibda qaytaring. `[1, 2, 3, 4]` uchun javob — `[4, 16]`."),
               "const evenSquares = (arr) => {\n  // ваш код\n};\n",
               "evenSquares",
               [

@@ -184,7 +184,7 @@ function ProfileTab({ config }: { config: SchoolConfig }) {
           <h2 className="mb-3 mt-0 text-[15px] font-bold text-ink-2">{t({ ru: "Черновик изменений", uz: "O'zgarishlar qoralamasi" })}</h2>
           {changed.length ? (
             <>
-              <ul className="m-0 grid list-none gap-2.5 p-0 text-[14px]">
+              <ul className="m-0 grid grid-cols-1 list-none gap-2.5 p-0 text-[14px]">
                 {changed.map((f) => (
                   <li key={f.key} className="grid gap-0.5 rounded-field bg-surface-2 px-3 py-2">
                     <span className="text-[12.5px] font-bold uppercase tracking-wide text-muted">{t(f.label)}</span>
@@ -235,7 +235,7 @@ function ModulesTab({ config, modules }: { config: SchoolConfig; modules: { key:
   return (
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
       <section className="card card-pad min-w-0">
-        <ul className="m-0 grid list-none gap-1 p-0 sm:grid-cols-2">
+        <ul className="m-0 grid grid-cols-1 list-none gap-1 p-0 sm:grid-cols-2">
           {modules.map((m) => {
             const fixed = m.key === "today";
             const admission = m.key === "admission" && !config.admission.enabled;
@@ -261,7 +261,7 @@ function ModulesTab({ config, modules }: { config: SchoolConfig; modules: { key:
           <p className="mb-3 mt-0 text-[14px] text-muted">{t({ ru: `Включено разделов: ${on.size} из ${modules.length}`, uz: `Yoqilgan bo'limlar: ${modules.length} tadan ${on.size} ta` })}</p>
           {diff.length ? (
             <>
-              <ul className="m-0 grid list-none gap-1.5 p-0 text-[14px]">
+              <ul className="m-0 grid grid-cols-1 list-none gap-1.5 p-0 text-[14px]">
                 {diff.map((m) => (
                   <li key={m.key} className="flex items-center gap-2">
                     <Badge tone={on.has(m.key) ? "good" : "muted"}>{on.has(m.key) ? t({ ru: "включить", uz: "yoqish" }) : t({ ru: "выключить", uz: "o'chirish" })}</Badge>

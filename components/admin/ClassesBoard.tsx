@@ -139,7 +139,7 @@ export default function ClassesBoard(p: ClassesProps) {
               </table>
             </div>
           </section>
-          <ul className="m-0 grid list-none gap-2.5 p-0 md:hidden">
+          <ul className="m-0 grid grid-cols-1 list-none gap-2.5 p-0 md:hidden">
             {shown.map((c) => (
               <li key={c.id}>
                 <button type="button" className="card card-pad flex w-full items-center gap-3 text-left" onClick={() => setF({ open: c.id })}>

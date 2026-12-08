@@ -2,6 +2,8 @@ import { average, dayOffReason, fmtAvg, lessonsOn, marksOf, nextSchoolDay, quart
 import { addDays, isHoliday } from "@/lib/data/calendar";
 import type { Lesson } from "@/lib/data/types";
 import { fmtDay, fmtDayLong, tr, type L } from "@/lib/i18n";
+import { getLibrary } from "@/lib/library/catalog";
+import { isOpen } from "@/lib/library/logic";
 import { MARK_KIND, overallAverage } from "@/lib/marks";
 import type { ModuleKey } from "@/lib/schools/types";
 import { K, mapOf, teacherHomework, type DoneMap } from "./store";
@@ -330,12 +332,16 @@ export function attendanceScreen(ctx: LCtx): Screen {
 // ── Библиотека ──────────────────────────────────────────────────────────────────────────
 
 export function libraryScreen(ctx: LCtx): Screen {
-  const loans = ctx.data.books.filter((b) => b.loanDue).sort((a, b) => a.loanDue!.localeCompare(b.loanDue!));
+  // Тот же фонд и те же выдачи, что в библиотеке на сайте (lib/library).
+  const w = getLibrary(ctx.school, ctx.data);
+  const loans = w.loans.filter((x) => x.readerId === w.me.readerId && isOpen(x)).sort((a, b) => a.due.localeCompare(b.due));
   const lines = [`<b>${t(ctx, l("Библиотека: мои книги", "Kutubxona: kitoblarim"))}</b>`, ""];
   if (!loans.length) lines.push(t(ctx, l("Взятых книг нет.", "Olingan kitoblar yo'q.")));
-  for (const b of loans) {
-    const late = b.loanDue! < ctx.today;
-    lines.push(`«${esc(b.title)}» — ${esc(b.author)}`, `${late ? t(ctx, l("Срок прошёл", "Muddat o'tdi")) : t(ctx, l("Вернуть до", "Qaytarish muddati"))}: ${dayShort(ctx.lang, b.loanDue!)} (${dueWords(ctx, b.loanDue!)})`, "");
+  for (const loan of loans) {
+    const e = w.editions.find((x) => x.id === loan.editionId);
+    if (!e) continue;
+    const late = loan.due < ctx.today;
+    lines.push(`«${esc(e.title)}» — ${esc(e.authors.join(", "))}`, `${late ? t(ctx, l("Срок прошёл", "Muddat o'tdi")) : t(ctx, l("Вернуть до", "Qaytarish muddati"))}: ${dayShort(ctx.lang, loan.due)} (${dueWords(ctx, loan.due)})`, "");
   }
   return screen(lines.join("\n").trimEnd(), [app(t(ctx, l("Каталог и бронь", "Katalog va bron")), cabinetUrl(ctx, "/library"))], footer(ctx));
 }

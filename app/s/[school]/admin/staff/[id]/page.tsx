@@ -100,7 +100,7 @@ export default async function AdminStaffCard({ params }: { params: Params }) {
           <section className="card card-pad">
             <CardHead icon={I.Layers} title={t({ ru: "Классы и предметы", uz: "Sinflar va fanlar" })} />
             {subjectsByClass.length ? (
-              <ul className="m-0 grid list-none gap-1.5 p-0">
+              <ul className="m-0 grid grid-cols-1 list-none gap-1.5 p-0">
                 {subjectsByClass.map((c) => (
                   <li key={c.cid} className="flex items-center gap-3 text-[14px]">
                     <span className="min-w-[3.2rem] font-bold">{cname(c.cid)}</span>
@@ -117,7 +117,7 @@ export default async function AdminStaffCard({ params }: { params: Params }) {
           <section className="card card-pad">
             <CardHead icon={I.Alert} title={t({ ru: "Уроки без отметки посещаемости", uz: "Davomat belgilanmagan darslar" })} />
             {missing.length ? (
-              <ul className="m-0 grid list-none gap-1.5 p-0">
+              <ul className="m-0 grid grid-cols-1 list-none gap-1.5 p-0">
                 {missing.slice(0, 8).map((m) => (
                   <li key={`${m.date}:${m.period}:${m.classId}`} className="flex items-center gap-3 text-[14px]">
                     <span className="min-w-[6.5rem] text-muted">{fmtDayWd(lang, m.date, true)}</span>

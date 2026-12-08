@@ -1,5 +1,6 @@
 import Shell from "@/components/app/Shell";
 import NotificationBell from "@/components/inbox/NotificationBell";
+import { teacherNotifications } from "@/lib/staff/notify";
 import { schoolCtx, type SchoolParams } from "@/lib/ctx";
 import { teacherName } from "@/lib/data";
 
@@ -11,7 +12,7 @@ export default async function StaffLayout({ children, params }: { children: Reac
     <Shell
       role="teacher"
       person={{ name: teacherName(data, me), sub: { ru: "Учитель", uz: "O'qituvchi" } }}
-      headerExtra={<NotificationBell items={data.notifications.filter((n) => n.to === me)} href={`${base}/staff/notifications`} />}
+      headerExtra={<NotificationBell items={teacherNotifications(data)} href={`${base}/staff/notifications`} />}
     >
       {children}
     </Shell>

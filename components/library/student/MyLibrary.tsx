@@ -51,7 +51,7 @@ export function MyLibrary({ tab, qr }: { tab: MyTab; qr: React.ReactNode }) {
   return (
     <>
       {flashNode}
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
         <div className="min-w-0 lg:order-1">
           <nav className="mb-5 flex flex-wrap gap-2" aria-label={t({ ru: "Моя библиотека", uz: "Mening kutubxonam" })}>
             {tabs.map((x) => (

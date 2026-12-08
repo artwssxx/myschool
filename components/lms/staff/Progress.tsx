@@ -72,7 +72,7 @@ function useClassStats(data: RoomData, wanted: string | null) {
 export function ProgressGrid({ data, wanted }: { data: RoomData; wanted: string | null }) {
   const t = useT();
   const { lang, school, base } = useSchool();
-  const { current, rows, lessons, demoStudent, lms } = useClassStats(data, wanted);
+  const { current, rows, lessons, demoStudent } = useClassStats(data, wanted);
   if (!current) return <NotAssigned data={data} />;
   const completed = rows.filter((r) => r.st.complete).length;
   const avg = rows.length ? Math.round(rows.reduce((s, r) => s + r.st.pct, 0) / rows.length) : 0;
@@ -141,7 +141,6 @@ export function ProgressGrid({ data, wanted }: { data: RoomData; wanted: string 
         <li className="flex items-center gap-1.5"><Cell complete={false} done={0} total={2} overdue /> {t({ ru: "срок прошёл", uz: "muddati o'tgan" })}</li>
         <li className="flex items-center gap-1.5"><Cell complete={false} done={0} total={2} /> {t({ ru: "не начат", uz: "boshlanmagan" })}</li>
       </ul>
-      {!lms.ready && <p className="mt-2 text-[12.5px] text-muted">…</p>}
     </>
   );
 }
@@ -149,19 +148,19 @@ export function ProgressGrid({ data, wanted }: { data: RoomData; wanted: string 
 function Cell({ complete, done, total, overdue }: { complete: boolean; done: number; total: number; overdue?: boolean }) {
   if (complete)
     return (
-      <span className="mx-auto flex h-7 w-7 items-center justify-center rounded-full bg-good text-surface">
+      <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-good text-surface">
         <I.Check size={14} />
       </span>
     );
   if (overdue)
     return (
-      <span className="mx-auto flex h-7 min-w-7 items-center justify-center rounded-full bg-bad-soft px-1 text-[11px] font-bold tabular-nums text-bad">
+      <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-full bg-bad-soft px-1 text-[11px] font-bold tabular-nums text-bad">
         {done ? `${done}/${total}` : <I.Alert size={13} />}
       </span>
     );
   if (done)
-    return <span className="mx-auto flex h-7 min-w-7 items-center justify-center rounded-full bg-pri-soft px-1 text-[11px] font-bold tabular-nums text-pri-text">{`${done}/${total}`}</span>;
-  return <span className="mx-auto block h-7 w-7 rounded-full border-2 border-line" />;
+    return <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-full bg-pri-soft px-1 text-[11px] font-bold tabular-nums text-pri-text">{`${done}/${total}`}</span>;
+  return <span className="inline-block h-7 w-7 rounded-full border-2 border-line align-middle" />;
 }
 
 export function Analytics({ data, wanted }: { data: RoomData; wanted: string | null }) {

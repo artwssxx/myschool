@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo } from "react";
+import { createContext, useCallback, useContext, useMemo, useRef } from "react";
 import { demoId, useDemoCollection, useDemoState } from "@/lib/demo-store";
 import { LIB_KEYS } from "@/lib/library/keys";
 import {
@@ -109,6 +109,17 @@ export function LibraryProvider({ seed, children }: { seed: LibSeed; children: R
     [holds, today],
   );
 
+  // Несколько добавлений подряд (импорт CSV) в одном такте видят ещё старый список экземпляров —
+  // поэтому следующий инвентарный номер и цвет обложки держим в счётчиках.
+  const invNext = useRef(0);
+  const coverNext = useRef(0);
+  const takeInv = (n: number) => {
+    const from = Math.max(nextInv(copies.items, seed.prefix), invNext.current);
+    invNext.current = from + n;
+    return from;
+  };
+  const takeCover = () => COVERS[(editions.items.length + coverNext.current++) % COVERS.length];
+
   const act = useMemo<Actions>(() => {
     const issue: Actions["issue"] = (copyId, readerId, due) => {
       const state = { copies: copies.items, loans: loans.items, holds: holds.items, editions: editions.items };
@@ -170,7 +181,7 @@ export function LibraryProvider({ seed, children }: { seed: LibSeed; children: R
         promote(c.editionId, { copies: copies.items.map((x) => (x.id === copyId ? { ...x, status } : x)), loans: loans.items, holds: holds.items });
       },
       addCopies: (editionId, n) => {
-        let next = nextInv(copies.items, seed.prefix);
+        let next = takeInv(n);
         const ids: string[] = [];
         const added: Copy[] = [];
         for (let i = 0; i < n; i++) {
@@ -185,10 +196,10 @@ export function LibraryProvider({ seed, children }: { seed: LibSeed; children: R
       saveEdition: (id, patch) => editions.update(id, patch),
       addEdition: (draft, n) => {
         const id = demoId("e");
-        const e: Edition = { ...draft, id, cover: draft.cover ?? COVERS[editions.items.length % COVERS.length], added: today };
+        const e: Edition = { ...draft, id, cover: draft.cover ?? takeCover(), added: today };
         editions.add(e);
         if (n > 0) {
-          let next = nextInv(copies.items, seed.prefix);
+          let next = takeInv(n);
           for (let i = 0; i < n; i++) copies.add({ id: invId(seed.prefix, next++), editionId: id, status: "ok", acquired: Number(today.slice(0, 4)), changed: today });
         }
         return e;
@@ -215,7 +226,7 @@ export function LibraryProvider({ seed, children }: { seed: LibSeed; children: R
             topics: [],
             about: { ru: s.note, uz: s.note },
             shelf: "",
-            cover: COVERS[editions.items.length % COVERS.length],
+            cover: takeCover(),
             added: today,
             fileName: s.fileName,
             collections: ["school-materials"],

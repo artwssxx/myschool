@@ -16,6 +16,8 @@ export interface NavItem {
   module?: ModuleKey;
   /** Короткая подпись для нижней панели телефона. */
   tab?: L;
+  /** Путь от корня школы, а не от корня роли (например, /install). */
+  fromSchool?: boolean;
 }
 export interface NavGroup {
   title?: L;
@@ -85,6 +87,7 @@ export const NAV: Record<Role, { groups: NavGroup[]; tabs: string[] }> = {
           { key: "notifications", path: "/notifications", label: l("Уведомления", "Bildirishnomalar"), icon: I.Bell },
           { key: "messages", path: "/messages", label: l("Почта", "Pochta"), icon: I.Mail, module: "messages" },
           { key: "settings", path: "/settings", label: l("Настройки", "Sozlamalar"), icon: I.Settings },
+          { key: "install", path: "/install", label: l("Установить приложение", "Ilovani o'rnatish"), icon: I.Download, fromSchool: true },
         ],
       },
     ],
@@ -108,6 +111,7 @@ export const NAV: Record<Role, { groups: NavGroup[]; tabs: string[] }> = {
           { key: "messages", path: "/messages", label: l("Почта", "Pochta"), icon: I.Mail },
           { key: "notifications", path: "/notifications", label: l("Уведомления", "Bildirishnomalar"), icon: I.Bell },
           { key: "settings", path: "/settings", label: l("Настройки", "Sozlamalar"), icon: I.Settings },
+          { key: "install", path: "/install", label: l("Установить приложение", "Ilovani o'rnatish"), icon: I.Download, fromSchool: true },
         ],
       },
     ],
@@ -123,7 +127,7 @@ export const NAV: Record<Role, { groups: NavGroup[]; tabs: string[] }> = {
           { key: "journal", path: "/journal", label: l("Журнал", "Jurnal"), icon: I.Table },
           { key: "attendance", path: "/attendance", label: l("Посещаемость", "Davomat"), icon: I.CheckCircle },
           { key: "homework", path: "/homework", label: l("Домашние задания", "Uy vazifalari"), icon: I.Pencil },
-          { key: "workoffs", path: "/workoffs", label: l("Отработки", "Qayta topshirish"), icon: I.Repeat },
+          { key: "workoffs", path: "/workoffs", label: l("Отработки", "Qayta topshirish"), icon: I.Repeat, module: "workoffs" },
           { key: "exams", path: "/exams", label: l("Контрольные", "Nazorat ishlari"), icon: I.Target },
           { key: "students", path: "/students", label: l("Ученики", "O'quvchilar"), icon: I.Users },
         ],
@@ -139,7 +143,7 @@ export const NAV: Record<Role, { groups: NavGroup[]; tabs: string[] }> = {
       {
         title: l("Инструменты", "Vositalar"),
         items: [
-          { key: "courses", path: "/courses", label: l("Курсы", "Kurslar"), icon: I.Board },
+          { key: "courses", path: "/courses", label: l("Курсы", "Kurslar"), icon: I.Board, module: "courses" },
           { key: "ai", path: "/ai", label: l("ИИ для урока", "Dars uchun AI"), icon: I.Wand },
         ],
       },
@@ -149,6 +153,7 @@ export const NAV: Record<Role, { groups: NavGroup[]; tabs: string[] }> = {
           { key: "notifications", path: "/notifications", label: l("Уведомления", "Bildirishnomalar"), icon: I.Bell },
           { key: "messages", path: "/messages", label: l("Почта", "Pochta"), icon: I.Mail },
           { key: "settings", path: "/settings", label: l("Настройки", "Sozlamalar"), icon: I.Settings },
+          { key: "install", path: "/install", label: l("Установить приложение", "Ilovani o'rnatish"), icon: I.Download, fromSchool: true },
         ],
       },
     ],

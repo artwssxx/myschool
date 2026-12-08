@@ -8,7 +8,7 @@ import { addDays, dayOffReason, nowTashkentHM } from "@/lib/data";
 import { tr, type L } from "@/lib/i18n";
 import { fmtRange, isISODate, mondayOf, weekDates } from "@/lib/staff/format";
 import { mainHomework, otherHomework, untakenSeed } from "@/lib/staff/records";
-import { demoLessonChanges, isStudyDay, teacherLessonsOn, weekDaysOf } from "@/lib/staff/schedule";
+import { isStudyDay, teacherChangesSeed, teacherLessonsOn, weekDaysOf } from "@/lib/staff/schedule";
 import { staffDict } from "@/lib/staff/view";
 
 // Расписание учителя: неделя (?week=понедельник) сеткой на компьютере, на телефоне — день (?day=).
@@ -69,7 +69,7 @@ export default async function StaffTimetable({ params, searchParams }: { params:
         day={day}
         dayHrefs={days.map((d) => href(monday, d))}
         untaken={[...untakenSeed(data)]}
-        changesSeed={demoLessonChanges(data)}
+        changesSeed={teacherChangesSeed(data)}
         hwMain={mainHomework(data).filter((h) => h.assigned >= days[0] && h.assigned <= days[days.length - 1])}
         hwOther={otherHomework(data).filter((h) => h.assigned >= days[0] && h.assigned <= days[days.length - 1])}
       />

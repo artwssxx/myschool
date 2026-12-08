@@ -193,7 +193,7 @@ export default function ImportWizard({ existing, classes, root, sampleMove }: { 
                     <input type="checkbox" className="h-5 w-5 accent-[var(--pri)]" checked={applyMoves} onChange={(e) => setApplyMoves(e.target.checked)} />
                     {t({ ru: "Перевести учеников в новые классы", uz: "O'quvchilarni yangi sinflarga o'tkazish" })}
                   </label>
-                  <ul className="m-0 grid list-none gap-2 p-0">
+                  <ul className="m-0 grid grid-cols-1 list-none gap-2 p-0">
                     {preview.changed.map((c) => (
                       <li key={c.row.line} className="rounded-field border border-line px-3.5 py-2.5 text-[14px]">
                         <div className="font-semibold">
@@ -217,7 +217,7 @@ export default function ImportWizard({ existing, classes, root, sampleMove }: { 
 
             {group === "errors" &&
               (preview.errors.length ? (
-                <ul className="m-0 grid list-none gap-2 p-0">
+                <ul className="m-0 grid grid-cols-1 list-none gap-2 p-0">
                   {preview.errors.map((e, i) => (
                     <li key={i} className="flex items-start gap-3 rounded-field bg-bad-soft px-3.5 py-2.5 text-[14px]">
                       <span className="flex-none font-bold tabular-nums text-bad">
@@ -250,7 +250,7 @@ export default function ImportWizard({ existing, classes, root, sampleMove }: { 
         <p className="mb-3 text-[14px] text-ink-2">
           {t({ ru: "CSV из Excel или Google Таблиц. Разделитель — запятая, точка с запятой или табуляция; первая строка — заголовки.", uz: "Excel yoki Google Jadvaldan CSV. Ajratuvchi — vergul, nuqtali vergul yoki tabulyatsiya; birinchi qator — sarlavhalar." })}
         </p>
-        <ul className="m-0 grid list-none gap-2.5 p-0 text-[14px]">
+        <ul className="m-0 grid grid-cols-1 list-none gap-2.5 p-0 text-[14px]">
           {[
             { h: { ru: "Фамилия", uz: "Familiya" }, req: true, note: { ru: "или familiya, last_name", uz: "yoki фамилия, last_name" } },
             { h: { ru: "Имя", uz: "Ism" }, req: true, note: { ru: "или ism, first_name", uz: "yoki имя, first_name" } },

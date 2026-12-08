@@ -181,7 +181,7 @@ export default function StudentsBrowser({ rows, classes, root, initial }: { rows
           </div>
 
           {/* Телефон: карточки */}
-          <ul className="m-0 grid list-none gap-2 p-0 md:hidden">
+          <ul className="m-0 grid grid-cols-1 list-none gap-2 p-0 md:hidden">
             {shown.map((s) => (
               <li key={s.id}>
                 <Link href={`${root}/students/${s.id}`} className="card flex items-start gap-3 p-3.5">

@@ -256,7 +256,7 @@ export function simulateStudent(slug: string, course: Course, studentId: string,
   const dueCount = lessons.filter((l) => due[l.id] && due[l.id] <= today).length;
   const started = !a || a.start <= today;
   const skill = 0.55 + r() * 0.45;
-  let target = dueCount + Math.floor(r() * 5) - 2;
+  let target = dueCount + Math.floor(r() * 4) - 1;
   if (r() < 0.15 && dueCount > 0) target = lessons.length;
   target = started ? Math.max(0, Math.min(lessons.length, target)) : 0;
   const partialSteps = Math.floor(r() * 3);
@@ -270,7 +270,7 @@ export function simulateStudent(slug: string, course: Course, studentId: string,
     const partial = li === target;
     const base = due[lesson.id] ?? addDays(a?.start ?? today, li * 3 + 1);
     let date = addDays(base, -Math.floor(r() * 3));
-    if (date > today) date = addDays(today, -Math.floor(r() * 2));
+    if (date > today) date = addDays(today, -Math.floor(r() * 4));
     if (a && date < a.start) date = a.start;
     lesson.blocks.forEach((b, bi) => {
       if (partial && bi >= partialSteps) return;
@@ -301,7 +301,7 @@ export function simulateStudent(slug: string, course: Course, studentId: string,
         const k = Math.floor(r() * samples.length);
         steps[b.id] = { done: true, at: when, text: samples[k] };
         const daysAgo = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${date}T00:00:00Z`)) / 86_400_000);
-        if (daysAgo >= 2 && r() < 0.6) {
+        if (daysAgo >= 1 && r() < 0.55) {
           const quality = k === 0 ? 1 : k === samples.length - 1 && samples.length > 2 ? 0.3 : 0.75;
           const score = Math.max(1, Math.round(b.maxScore * quality));
           const status = quality < 0.5 ? "revise" : "accepted";

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { I } from "@/components/icons";
-import { EXCUSE_TYPE } from "@/components/parent/live";
 import AbsenceExcuse from "@/components/student/AbsenceExcuse";
 import { attendanceSummary, rateOf } from "@/components/student/attendance";
 import AttendanceCalendar, { Legend } from "@/components/student/AttendanceCalendar";
@@ -12,6 +11,7 @@ import { Card, CardHead, Empty, LinkTabs, PageTitle, Stat } from "@/components/u
 import { getLang, schoolCtx, type SchoolParams } from "@/lib/ctx";
 import { nowTashkentHM, subjectById, type AttendanceRecord } from "@/lib/data";
 import { fmtDay, plural, tr, type L } from "@/lib/i18n";
+import { EXCUSE_TYPE } from "@/lib/parent/labels";
 import { excuseFor } from "@/lib/student/excuses";
 
 export async function generateMetadata(): Promise<Metadata> {

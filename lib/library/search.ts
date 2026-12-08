@@ -48,7 +48,7 @@ export function haystack(e: Edition, subjectNames: (id: string) => string[] = ()
   return {
     title: fold(e.title),
     authors: fold(e.authors.join(" ")),
-    rest: fold([...e.topics, ...e.subjectIds.flatMap(subjectNames), e.publisher, e.isbn, e.about.ru, e.about.uz].join(" ")),
+    rest: fold([...e.topics, ...e.subjectIds.flatMap(subjectNames), e.publisher, e.isbn, e.isbn.replace(/\D/g, ""), e.about.ru, e.about.uz].join(" ")),
   };
 }
 
@@ -85,6 +85,8 @@ export interface CatalogFilter {
   electronic?: boolean;
   collection?: string;
   shelf?: "want" | "reading" | "done";
+  /** Показывать скрытые издания (фонд у библиотекаря). */
+  includeHidden?: boolean;
 }
 
 export type CatalogSort = "relevance" | "new" | "title" | "author" | "year";
@@ -99,7 +101,7 @@ export interface FilterCtx {
 
 /** Подходит ли издание под фильтры (кроме текстового запроса). */
 export function matches(e: Edition, f: CatalogFilter, ctx: FilterCtx = {}): boolean {
-  if (e.hidden) return false;
+  if (e.hidden && !f.includeHidden) return false;
   if (f.subject && !e.subjectIds.includes(f.subject)) return false;
   if (f.grade && e.grades.length && !e.grades.includes(f.grade)) return false;
   if (f.lang && e.lang !== f.lang) return false;

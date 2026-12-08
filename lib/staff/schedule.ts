@@ -299,3 +299,20 @@ export function demoLessonChanges(data: SchoolData, teacherId = meId(data)): Les
   }
   return out;
 }
+
+/**
+ * Исходные замены для кабинета учителя (seed DEMO_KEYS.lessonChanges): замены класса демо-ученика
+ * из данных школы (data.lessonChanges; предмет подставляется по расписанию) + демо-замены в других
+ * классах учителя. Тот же набор берёт администрация (lib/admin/changes.ts).
+ */
+export function teacherChangesSeed(data: SchoolData, teacherId = meId(data)): LessonChange[] {
+  const seen = new Set<string>();
+  const out: LessonChange[] = [];
+  for (const c of [...(data.lessonChanges ?? []), ...demoLessonChanges(data, teacherId)]) {
+    if (seen.has(c.id)) continue;
+    seen.add(c.id);
+    const subjectId = c.subjectId ?? (c.classId === data.classGroup.id ? data.timetable.find((l) => l.weekday === weekdayOf(c.date) && l.period === c.period)?.subjectId : undefined);
+    out.push(subjectId ? { ...c, subjectId } : c);
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date) || a.period - b.period);
+}
