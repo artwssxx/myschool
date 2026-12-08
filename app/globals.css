@@ -1,0 +1,208 @@
+@import "tailwindcss";
+
+/*
+  Все цвета, скругления и шрифты приходят из движка тем (lib/theme/engine.ts) как CSS-переменные
+  на обёртке [data-school]. Здесь — только привязка к классам Tailwind и общие компоненты.
+  В разметке используйте классы bg-surface, text-ink, text-muted, bg-pri, text-pri-text, rounded-card…
+  и никогда не пишите цвета школы напрямую.
+*/
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-ink: var(--text);
+  --color-ink-2: var(--text-2);
+  --color-muted: var(--muted);
+  --color-pri: var(--pri);
+  --color-pri-ink: var(--pri-ink);
+  --color-pri-soft: var(--pri-soft);
+  --color-pri-soft-2: var(--pri-soft-2);
+  --color-pri-text: var(--pri-text);
+  --color-acc: var(--acc);
+  --color-acc-ink: var(--acc-ink);
+  --color-acc-soft: var(--acc-soft);
+  --color-acc-text: var(--acc-text);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-side: var(--side-bg);
+  --color-side-text: var(--side-text);
+  --color-side-muted: var(--side-muted);
+  --radius-card: var(--r-card);
+  --radius-btn: var(--r-btn);
+  --radius-chip: var(--r-chip);
+  --radius-field: var(--r-field);
+  --font-head: var(--ff-head);
+  --font-body: var(--ff-body);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+button {
+  cursor: pointer;
+  font: inherit;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+:focus-visible {
+  outline: 2px solid var(--pri);
+  outline-offset: 2px;
+}
+
+[data-school] {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--ff-body);
+}
+
+@layer components {
+  .h-display {
+    font-family: var(--ff-head);
+    font-weight: var(--head-weight);
+    letter-spacing: var(--head-tracking);
+    line-height: 1.1;
+  }
+  .card {
+    background: var(--surface);
+    border: var(--card-border);
+    box-shadow: var(--card-shadow);
+    border-radius: var(--r-card);
+  }
+  .card-pad {
+    padding: 1.25rem;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 42px;
+    padding: 0.55rem 1.1rem;
+    border-radius: var(--r-btn);
+    font-weight: 700;
+    font-size: 0.95rem;
+    line-height: 1.2;
+    transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
+    white-space: nowrap;
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+  .btn-pri {
+    background: var(--pri);
+    color: var(--pri-ink);
+  }
+  .btn-pri:hover {
+    opacity: 0.92;
+  }
+  .btn-sec {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--line-2);
+  }
+  .btn-sec:hover {
+    background: var(--surface-2);
+  }
+  .btn-ghost {
+    color: var(--text-2);
+  }
+  .btn-ghost:hover {
+    background: var(--surface-2);
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--r-chip);
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .field {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.6rem 0.85rem;
+    border-radius: var(--r-field);
+    border: 1px solid var(--line-2);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .field:focus {
+    outline: 2px solid var(--pri);
+    outline-offset: 0;
+    border-color: transparent;
+  }
+  /* Ряд вкладок, который прокручивается на телефоне. */
+  .tabs-row {
+    display: flex;
+    gap: 0.4rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs-row::-webkit-scrollbar {
+    display: none;
+  }
+  .tab {
+    padding: 0.5rem 0.95rem;
+    border-radius: var(--r-btn);
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--muted);
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .tab[aria-current="page"],
+  .tab[aria-selected="true"] {
+    background: var(--text);
+    color: var(--surface);
+  }
+  .tab:not([aria-current="page"]):not([aria-selected="true"]):hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  /* Узоры для обложек: рисуются цветом бренда. */
+  .pat-grid {
+    background-image: linear-gradient(color-mix(in srgb, var(--pri) 18%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--pri) 18%, transparent) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  .pat-dots {
+    background-image: radial-gradient(color-mix(in srgb, var(--pri) 30%, transparent) 2px, transparent 2.5px);
+    background-size: 22px 22px;
+  }
+  .pat-waves {
+    background-image: repeating-radial-gradient(circle at 0 100%, transparent 0 14px, color-mix(in srgb, var(--pri) 14%, transparent) 14px 16px);
+  }
+  /* Узор гирих — только для декоративного слоя (absolute inset-0): маска закрашивается цветом бренда. */
+  .pat-girih {
+    background: var(--pri);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M28 4l7 17 17 7-17 7-7 17-7-17-17-7 17-7z'/%3E%3Ccircle cx='28' cy='28' r='6'/%3E%3Cpath d='M0 0l14 14M56 0L42 14M0 56l14-14M56 56L42 42'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 56px 56px;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M28 4l7 17 17 7-17 7-7 17-7-17-17-7 17-7z'/%3E%3Ccircle cx='28' cy='28' r='6'/%3E%3Cpath d='M0 0l14 14M56 0L42 14M0 56l14-14M56 56L42 42'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 56px 56px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
