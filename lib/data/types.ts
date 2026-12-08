@@ -77,6 +77,8 @@ export interface Homework {
   text: L;
   /** Сдано ли (для демо-ученика). */
   done: boolean;
+  /** Класс (для заданий, которые добавил учитель; у заданий из демо-данных — класс демо-ученика). */
+  classId?: string;
 }
 
 export type AttendanceStatus = "present" | "absent" | "late" | "excused";
@@ -161,6 +163,8 @@ export interface SchoolData {
   clubs: Club[];
   events: SchoolEvent[];
   feedback: Feedback[];
+  /** Замены и отмены уроков на ближайшие дни (демо: у класса демо-ученика). */
+  lessonChanges: LessonChange[];
 }
 
 // ── Вся школа ──────────────────────────────────────────────────────────────────────────
@@ -251,6 +255,8 @@ export interface Submission {
   status: "submitted" | "graded" | "returned";
   grade?: 2 | 3 | 4 | 5;
   comment?: string;
+  /** Комментарий ученика к сданной работе. */
+  studentComment?: string;
 }
 
 export type NotificationKind = "mark" | "homework" | "absence" | "announcement" | "library" | "course" | "excuse" | "workoff" | "control" | "message" | "lesson_change";
@@ -280,6 +286,8 @@ export interface Message {
   date: ISODate;
   time: string;
   read: boolean;
+  /** Имена приложенных файлов (в демо файлы не загружаются). */
+  attachments?: string[];
 }
 
 /** Кружок или клуб. */

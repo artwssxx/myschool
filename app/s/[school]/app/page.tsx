@@ -3,7 +3,9 @@ import Link from "next/link";
 import { I } from "@/components/icons";
 import { Card, CardHead, Empty, MarkBadge, SubjectIcon } from "@/components/ui";
 import { attendanceSummary } from "@/components/student/attendance";
-import { Chip, DayOff, LessonRow, MARK_KIND, NEWS_TAG, phaseOf, WEEKEND } from "@/components/student/bits";
+import { AttentionCard, HomeworkMini, StartCard } from "@/components/student/HomeCards";
+import { ChangesProvider, ChangeWrap, ExtraLessons } from "@/components/student/LessonChanges";
+import { DayOff, LessonRow, MARK_KIND, NEWS_TAG, phaseOf, WEEKEND } from "@/components/student/bits";
 import { daysBetween, fmtDayWd, fmtPct, lessonsTitle, minutesBetween, mondayOf, periodLabel, quarterLabel, relDays, roomLabel, withQuery } from "@/components/student/format";
 import { getLang, schoolCtx, type SchoolParams } from "@/lib/ctx";
 import {
@@ -49,8 +51,26 @@ export default async function Home({ params }: { params: SchoolParams }) {
   const focusDay = left.length ? today : nextSchoolDay(data, today);
   const focusLessons = focusDay === today ? todayLessons : lessonsOn(data, focusDay);
 
+  const me = data.me.id;
+  const attention = {
+    studentId: me,
+    classId: data.classGroup.id,
+    today,
+    nextDay: nextSchoolDay(data, today),
+    homework: has("homework") ? data.homework.filter((h) => h.assigned <= today) : [],
+    workOffs: has("workoffs") ? data.workOffs.filter((w) => w.studentId === me) : [],
+    excuses: has("excuses") ? data.excuses.filter((e) => e.studentId === me) : [],
+    submissions: has("homework") ? data.submissions.filter((x) => x.studentId === me) : [],
+    subjects: data.subjects,
+    links: {
+      homework: has("homework") ? `${app}/homework` : undefined,
+      workoffs: has("workoffs") ? `${app}/workoffs` : undefined,
+      excuses: has("excuses") ? `${app}/excuses` : undefined,
+    },
+  };
+
   return (
-    <>
+    <ChangesProvider classId={data.classGroup.id} seed={data.lessonChanges} teachers={Object.fromEntries(data.staff.map((x) => [x.id, x.name]))} subjects={Object.fromEntries(data.subjects.map((x) => [x.id, x.name]))}>
       <div className="mb-5 sm:mb-6">
         <h1 className="h-display text-[28px] sm:text-[34px]">
           {t(greeting(now))}, {data.me.firstName}
@@ -63,23 +83,25 @@ export default async function Home({ params }: { params: SchoolParams }) {
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-4 xl:col-span-2">
           <Hero data={data} lang={lang} app={app} now={now} todayLessons={todayLessons} left={left} focusDay={focusDay} focusLessons={focusLessons} />
+          <AttentionCard {...attention} />
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <LessonsCard data={data} lang={lang} app={app} now={now} day={focusDay} lessons={focusLessons} />
-            {has("homework") && <HomeworkCard data={data} lang={lang} app={app} />}
+            {has("homework") && <HomeworkMini classId={data.classGroup.id} today={today} homework={attention.homework} subjects={data.subjects} href={`${app}/homework`} />}
           </div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {has("marks") && <MarksCard data={data} lang={lang} app={app} />}
-            <ControlsCard data={data} lang={lang} app={app} />
+            <ControlsCard data={data} lang={lang} app={app} exams={has("exams")} />
           </div>
         </div>
         <div className="grid min-w-0 grid-cols-1 content-start gap-4 md:grid-cols-2 xl:grid-cols-1">
+          <StartCard settingsHref={`${app}/settings?section=notifications`} />
           {has("attendance") && <AttendanceCard data={data} lang={lang} app={app} now={now} />}
           {has("assistant") && <AssistantCard data={data} lang={lang} app={app} />}
           {has("news") && <NewsCard data={data} lang={lang} app={app} />}
           {has("admission") && <AdmissionCard lang={lang} app={app} />}
         </div>
       </div>
-    </>
+    </ChangesProvider>
   );
 }
 
@@ -195,8 +217,11 @@ function LessonsCard({ data, lang, app, now, day, lessons }: W & { now: string; 
         <>
           <div className="-mx-2 flex flex-col">
             {lessons.map((l) => (
-              <LessonRow key={l.period} lesson={l} data={data} lang={lang} phase={phaseOf(day, l, data.today, now)} href={`${app}/timetable?lesson=${day}:${l.period}`} />
+              <ChangeWrap key={l.period} date={day} period={l.period}>
+                <LessonRow lesson={l} data={data} lang={lang} phase={phaseOf(day, l, data.today, now)} href={withQuery(`${app}/timetable`, { week: mondayOf(day), day, lesson: `${day}:${l.period}` })} />
+              </ChangeWrap>
             ))}
+            <ExtraLessons date={day} bells={data.bells} />
           </div>
           <div className="mt-auto pt-3 text-[13px] text-muted">
             {day !== data.today && `${fmtDayWd(lang, day)} · `}
@@ -205,52 +230,6 @@ function LessonsCard({ data, lang, app, now, day, lessons }: W & { now: string; 
         </>
       ) : (
         <DayOff reason={dayOffReason(day) ?? WEEKEND} lang={lang} />
-      )}
-    </Card>
-  );
-}
-
-function HomeworkCard({ data, lang, app }: W) {
-  const t = (s: L) => tr(lang, s);
-  const today = data.today;
-  const given = data.homework.filter((h) => h.assigned <= today);
-  const todo = given.filter((h) => !h.done && h.due >= today).sort((a, b) => a.due.localeCompare(b.due));
-  const overdue = given.filter((h) => !h.done && h.due < today).length;
-  const n = todo.length;
-  return (
-    <Card className="flex flex-col">
-      <CardHead icon={I.Pencil} title={t({ ru: "Домашние задания", uz: "Uy vazifalari" })} href={`${app}/homework`} more={t({ ru: "Все", uz: "Barchasi" })} />
-      {n ? (
-        <>
-          <div className="mb-2 flex items-baseline gap-2">
-            <span className="h-display text-[30px] tabular-nums">{n}</span>
-            <span className="text-[14px] font-semibold text-muted">{t({ ru: plural(n, "задание не сдано", "задания не сданы", "заданий не сдано"), uz: "ta vazifa topshirilmagan" })}</span>
-          </div>
-          <ul className="flex flex-col divide-y divide-line">
-            {todo.slice(0, 4).map((h) => {
-              const s = subjectById(data, h.subjectId);
-              const d = daysBetween(today, h.due);
-              return (
-                <li key={h.id} className="flex items-center gap-3 py-2.5">
-                  <SubjectIcon subject={s} size={32} />
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-[14px] font-semibold text-ink">{t(s.name)}</div>
-                    <div className="truncate text-[13px] text-muted">{t(h.text)}</div>
-                  </div>
-                  <Chip tone={d <= 1 ? "warn" : "muted"}>{d <= 1 ? relDays(lang, d) : fmtDayWd(lang, h.due, true)}</Chip>
-                </li>
-              );
-            })}
-          </ul>
-        </>
-      ) : (
-        <Empty>{t({ ru: "Все задания сданы", uz: "Barcha vazifalar topshirilgan" })}</Empty>
-      )}
-      {overdue > 0 && (
-        <Link href={`${app}/homework?tab=past`} className="mt-auto flex min-h-10 items-center gap-2 pt-3 text-[13px] font-bold text-bad">
-          <I.Alert size={16} />
-          {t({ ru: `${overdue} ${plural(overdue, "задание просрочено", "задания просрочены", "заданий просрочено")}`, uz: `${overdue} ta vazifaning muddati o'tgan` })}
-        </Link>
       )}
     </Card>
   );
@@ -295,12 +274,12 @@ function MarksCard({ data, lang, app }: W) {
   );
 }
 
-function ControlsCard({ data, lang, app }: W) {
+function ControlsCard({ data, lang, app, exams }: W & { exams: boolean }) {
   const t = (s: L) => tr(lang, s);
   const list = data.controls.filter((c) => c.date >= data.today).slice(0, 4);
   return (
     <Card className="flex flex-col">
-      <CardHead icon={I.Alert} title={t({ ru: "Скоро контрольные", uz: "Yaqin nazorat ishlari" })} href={`${app}/timetable`} more={t({ ru: "Все", uz: "Barchasi" })} />
+      <CardHead icon={I.Target} title={t({ ru: "Скоро контрольные", uz: "Yaqin nazorat ishlari" })} href={exams ? `${app}/exams` : `${app}/timetable`} more={t({ ru: "Все", uz: "Barchasi" })} />
       {list.length ? (
         <ul className="flex flex-col divide-y divide-line">
           {list.map((c) => {
@@ -309,7 +288,7 @@ function ControlsCard({ data, lang, app }: W) {
             const l = lessonsOn(data, c.date).find((x) => x.subjectId === c.subjectId);
             return (
               <li key={`${c.subjectId}-${c.date}`}>
-                <Link href={withQuery(`${app}/timetable`, { week: mondayOf(c.date), lesson: l && `${c.date}:${l.period}` })} className="flex items-center gap-3 py-2.5">
+                <Link href={exams ? withQuery(`${app}/exams/prep`, { subject: c.subjectId, date: c.date }) : withQuery(`${app}/timetable`, { week: mondayOf(c.date), lesson: l && `${c.date}:${l.period}` })} className="flex items-center gap-3 py-2.5">
                   <div className="flex w-11 flex-none flex-col items-center rounded-field bg-surface-2 py-1 leading-tight">
                     <span className="text-[17px] font-extrabold tabular-nums text-ink">{Number(c.date.slice(8))}</span>
                     <span className="text-[11px] font-semibold text-muted">{fmtDay(lang, c.date, true).replace(/^\d+[-\s]/, "")}</span>

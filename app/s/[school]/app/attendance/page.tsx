@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { I } from "@/components/icons";
 import { Card, CardHead, Empty, LinkTabs, PageTitle, Stat } from "@/components/ui";
 import { attendanceSummary, rateOf } from "@/components/student/attendance";
 import AttendanceCalendar, { Legend } from "@/components/student/AttendanceCalendar";
+import AbsenceExcuse from "@/components/student/AbsenceExcuse";
 import { AttChip, Chip } from "@/components/student/bits";
+import WorkOffList from "@/components/student/WorkOffList";
 import { fmtDayWd, fmtPct, one, periodLabel, quarterLabel, type SearchParams } from "@/components/student/format";
 import { getLang, schoolCtx, type SchoolParams } from "@/lib/ctx";
 import { fmtDay, plural, tr, type L } from "@/lib/i18n";
@@ -19,6 +22,9 @@ export default async function AttendancePage({ params, searchParams }: { params:
   const t = (s: L) => tr(lang, s);
   const today = data.today;
   const path = `${base}/app/attendance`;
+  const app = `${base}/app`;
+  const excusesOn = school.modules.includes("excuses");
+  const workOffsOn = school.modules.includes("workoffs");
 
   const started = data.quarters.filter((q) => q.start <= today);
   const defQ = started.find((q) => q.n === data.currentQuarter) ?? started[started.length - 1];
@@ -43,6 +49,8 @@ export default async function AttendancePage({ params, searchParams }: { params:
   const rateTone = sum.rate == null ? "ink" : sum.rate >= 0.95 ? "good" : sum.rate >= 0.85 ? "warn" : "bad";
 
   const subjects = data.subjects.filter((s) => sum.bySubject.get(s.id)?.held);
+  const myExcuses = data.excuses.filter((e) => e.studentId === data.me.id);
+  const myWorkOffs = data.workOffs.filter((w) => w.studentId === data.me.id);
   const byDay = new Map<string, AttendanceRecord[]>();
   for (const r of [...sum.records].reverse()) {
     const list = byDay.get(r.date);
@@ -122,6 +130,30 @@ export default async function AttendancePage({ params, searchParams }: { params:
               <Empty icon={I.Calendar}>{t({ ru: "В этой четверти уроков ещё не было", uz: "Bu chorakda hali darslar bo'lmagan" })}</Empty>
             )}
           </Card>
+          {workOffsOn && (
+            <WorkOffList
+              seed={myWorkOffs}
+              studentId={data.me.id}
+              subjects={data.subjects}
+              teachers={Object.fromEntries(data.staff.map((s) => [s.id, s.name]))}
+              today={today}
+              mode="compact"
+              dayHref={`${app}/timetable?view=day&day=`}
+              allHref={`${app}/workoffs`}
+            />
+          )}
+          {excusesOn && (
+            <Link href={`${app}/excuses`} className="card card-pad flex items-center gap-3 hover:bg-surface-2">
+              <span className="flex h-10 w-10 flex-none items-center justify-center rounded-chip bg-pri-soft text-pri-text">
+                <I.FileText size={19} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-bold text-ink">{t({ ru: "Справки", uz: "Arizalar" })}</span>
+                <span className="block text-[13.5px] text-muted">{t({ ru: "Пропуск по болезни или олимпиаде станет уважительным после справки", uz: "Kasallik yoki olimpiada tufayli qoldirilgan dars ariza bilan sababli bo'ladi" })}</span>
+              </span>
+              <I.ChevronRight size={18} />
+            </Link>
+          )}
         </div>
 
         <div className="flex min-w-0 flex-col gap-4">
@@ -143,6 +175,17 @@ export default async function AttendancePage({ params, searchParams }: { params:
                       <div className="mb-1.5 flex flex-wrap items-center gap-2">
                         <span className="text-[14px] font-bold text-ink">{fmtDayWd(lang, date)}</span>
                         {wholeDay && <span className="text-[12.5px] font-semibold text-muted">{t({ ru: "весь день", uz: "kun bo'yi" })}</span>}
+                        {excusesOn && recs.some((r) => r.status === "absent") && (
+                          <span className="ml-auto">
+                            <AbsenceExcuse
+                              studentId={data.me.id}
+                              seed={myExcuses}
+                              date={date}
+                              periods={wholeDay ? [] : recs.filter((r) => r.status === "absent").map((r) => r.period)}
+                              href={`${app}/excuses`}
+                            />
+                          </span>
+                        )}
                       </div>
                       <ul className="flex flex-col divide-y divide-line rounded-field bg-surface-2 px-3">
                         {recs.map((r) => {

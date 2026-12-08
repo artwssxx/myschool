@@ -1,6 +1,8 @@
 import { addDays, average, fmtAvg, lessonsOn, quarterGrade } from "@/lib/data/helpers";
-import type { AttendanceStatus, ISODate, Mark, SchoolData, Student } from "@/lib/data/types";
+import type { AttendanceStatus, Excuse, ExcuseType, ISODate, Mark, SchoolData, Student } from "@/lib/data/types";
 import { tr, type Lang } from "@/lib/i18n";
+import { classRecords, classStudents, isMainClass, untakenSeed } from "@/lib/staff/records";
+import { lessonKeyOf, meId, teacherLessonsBetween } from "@/lib/staff/schedule";
 
 // Чистая логика журнала учителя: колонки уроков, клетки, локальные правки, средние, CSV.
 // Страницы и клиентские компоненты только показывают результат.
@@ -17,6 +19,10 @@ export interface JournalColumn {
   control: boolean;
   /** Урок сегодня. */
   today: boolean;
+  /** «YYYY-MM-DD:урок:класс» — ключ урока (посещаемость отмечена — в хранилище по этому ключу). */
+  lessonKey?: string;
+  /** Посещаемость урока не отмечена по демо-данным (учитель «забыл»). */
+  untaken?: boolean;
 }
 
 export interface JournalCell {
@@ -25,6 +31,10 @@ export interface JournalCell {
   status?: AttendanceStatus;
   /** Клетка изменена локально (демо-правка). */
   edited?: boolean;
+  /** Комментарий учителя к оценке. */
+  comment?: string;
+  /** Пропуск по одобренной справке. */
+  excuse?: { id: string; type: ExcuseType };
 }
 
 export interface JournalRow {
@@ -35,6 +45,8 @@ export interface JournalRow {
 export interface Journal {
   subjectId: string;
   quarter: number;
+  /** Класс журнала (по умолчанию — класс демо-ученика). */
+  classId?: string;
   columns: JournalColumn[];
   rows: JournalRow[];
 }
@@ -62,20 +74,39 @@ export function journalColumns(data: SchoolData, subjectId: string, quarter: num
   return out;
 }
 
-/** Журнал предмета за четверть: ученики × уроки, в клетках — оценки и пропуски. */
-export function buildJournal(data: SchoolData, subjectId: string, quarter: number): Journal {
-  const cols = journalColumns(data, subjectId, quarter);
+/** Уроки предмета в другом классе учителя за четверть (по его расписанию). */
+function teacherColumns(data: SchoolData, subjectId: string, quarter: number, classId: string): Omit<JournalColumn, "control">[] {
+  const q = data.quarters.find((x) => x.n === quarter);
+  if (!q || q.start > data.today) return [];
+  const end = q.end < data.today ? q.end : data.today;
+  return teacherLessonsBetween(data, q.start, end)
+    .filter((l) => l.classId === classId && l.subjectId === subjectId)
+    .map((l) => ({ key: lessonKey(l.date, l.period), date: l.date, period: l.period, today: l.date === data.today }));
+}
+
+/**
+ * Журнал предмета за четверть: ученики × уроки, в клетках — оценки и пропуски.
+ * classId — класс учителя (по умолчанию класс демо-ученика: там видны все предметы класса).
+ */
+export function buildJournal(data: SchoolData, subjectId: string, quarter: number, classId = data.classGroup.id): Journal {
+  const main = isMainClass(data, classId);
+  const untaken = untakenSeed(data, meId(data));
+  const cols = (main ? journalColumns(data, subjectId, quarter) : teacherColumns(data, subjectId, quarter, classId)).map((c) => {
+    const lk = lessonKeyOf(c.date, c.period, classId);
+    return { ...c, lessonKey: lk, untaken: untaken.has(lk) || undefined };
+  });
   const dates = new Set(cols.map((c) => c.date));
   const colsByDate = new Map<string, number[]>();
   cols.forEach((c, i) => colsByDate.set(c.date, [...(colsByDate.get(c.date) ?? []), i]));
   const colIndex = new Map(cols.map((c, i) => [c.key, i]));
+  const rec = main ? { marks: data.marks, attendance: data.attendance } : classRecords(data, classId);
 
-  const rows: JournalRow[] = data.classGroup.students.map((student) => ({ student, cells: cols.map(() => ({})) }));
+  const rows: JournalRow[] = classStudents(data, classId).map((student) => ({ student, cells: cols.map(() => ({})) }));
   const rowOf = new Map(rows.map((r) => [r.student.id, r]));
 
   // Оценки: в день с двумя уроками предмета — по порядку уроков.
   const used = new Map<string, number>();
-  for (const m of data.marks) {
+  for (const m of rec.marks) {
     if (m.subjectId !== subjectId || !dates.has(m.date)) continue;
     const row = rowOf.get(m.studentId);
     if (!row) continue;
@@ -85,16 +116,38 @@ export function buildJournal(data: SchoolData, subjectId: string, quarter: numbe
     used.set(k, n + 1);
     row.cells[idx[Math.min(n, idx.length - 1)]].mark = m;
   }
-  for (const a of data.attendance) {
+  for (const a of rec.attendance) {
     if (a.subjectId !== subjectId || !dates.has(a.date)) continue;
     const i = colIndex.get(lessonKey(a.date, a.period));
     const row = rowOf.get(a.studentId);
-    if (i == null || !row) continue;
+    if (i == null || !row || cols[i].untaken) continue;
     row.cells[i].status = a.status;
   }
 
   const columns: JournalColumn[] = cols.map((c, i) => ({ ...c, control: rows.some((r) => r.cells[i].mark?.kind === "control") }));
-  return { subjectId, quarter, columns, rows };
+  return { subjectId, quarter, classId, columns, rows };
+}
+
+/** Одобренные справки: пропуск в клетке — уважительный, с отметкой справки. */
+export function withExcuses(j: Journal, excuses: Excuse[]): Journal {
+  const approved = excuses.filter((e) => e.status === "approved");
+  if (!approved.length) return j;
+  return {
+    ...j,
+    rows: j.rows.map((r) => {
+      const mine = approved.filter((e) => e.studentId === r.student.id);
+      if (!mine.length) return r;
+      return {
+        ...r,
+        cells: r.cells.map((c, i) => {
+          if (c.status !== "absent" && c.status !== "excused") return c;
+          const col = j.columns[i];
+          const ex = mine.find((e) => e.from <= col.date && col.date <= e.to && (!e.periods?.length || e.periods.includes(col.period)));
+          return ex ? { ...c, status: "excused" as const, excuse: { id: ex.id, type: ex.type } } : c;
+        }),
+      };
+    }),
+  };
 }
 
 // ——— Локальные правки (демо): хранятся в браузере, поверх данных школы ———
@@ -104,6 +157,8 @@ export interface JournalEdits {
   marks: Record<string, MarkValue | null>;
   /** Отметка посещаемости в клетке. */
   att: Record<string, AttendanceStatus>;
+  /** Комментарий к оценке в клетке. */
+  comments?: Record<string, string>;
 }
 
 export type CellEdit = MarkValue | "absent" | "clear";
@@ -122,6 +177,9 @@ export function parseEdits(raw: string | null | undefined): JournalEdits {
     const v = JSON.parse(raw) as Partial<JournalEdits>;
     for (const [k, x] of Object.entries(v.marks ?? {})) if (x === null || x === 2 || x === 3 || x === 4 || x === 5) out.marks[k] = x;
     for (const [k, x] of Object.entries(v.att ?? {})) if (STATUSES.includes(x as AttendanceStatus)) out.att[k] = x as AttendanceStatus;
+    const comments: Record<string, string> = {};
+    for (const [k, x] of Object.entries(v.comments ?? {})) if (typeof x === "string" && x.trim()) comments[k] = x.slice(0, 300);
+    if (Object.keys(comments).length) out.comments = comments;
   } catch {
     /* повреждённые данные — начинаем с чистого листа */
   }
@@ -139,6 +197,7 @@ export function effectiveCell(base: JournalCell, key: string, edits: JournalEdit
   let mark = base.mark;
   let status = base.status;
   let edited = false;
+  const comment = edits.comments?.[key];
   if (key in edits.marks) {
     const v = edits.marks[key];
     if ((base.mark?.value ?? null) !== v) edited = true;
@@ -154,7 +213,7 @@ export function effectiveCell(base: JournalCell, key: string, edits: JournalEdit
     if ((base.status ?? "present") !== s) edited = true;
     status = s === "present" ? undefined : s;
   }
-  return { mark, status, edited };
+  return comment && mark ? { mark, status, edited, comment } : { mark, status, edited };
 }
 
 /** Журнал с наложенными правками. */
@@ -171,10 +230,19 @@ export function withEdits(j: Journal, edits: JournalEdits): Journal {
   };
 }
 
-/** Новая правка клетки: оценка снимает «н», «н» снимает оценку, «очистить» — и то и другое. */
-export function editCell(edits: JournalEdits, key: string, edit: CellEdit): JournalEdits {
+/**
+ * Новая правка клетки: оценка снимает «н», «н» снимает оценку, «очистить» — и то и другое.
+ * comment — комментарий к оценке (пустая строка снимает комментарий; undefined — не трогать).
+ */
+export function editCell(edits: JournalEdits, key: string, edit: CellEdit, comment?: string): JournalEdits {
   const marks = { ...edits.marks };
   const att = { ...edits.att };
+  const comments = { ...(edits.comments ?? {}) };
+  if (typeof edit !== "number") delete comments[key];
+  else if (comment !== undefined) {
+    if (comment.trim()) comments[key] = comment.trim().slice(0, 300);
+    else delete comments[key];
+  }
   if (edit === "absent") {
     marks[key] = null;
     att[key] = "absent";
@@ -185,7 +253,7 @@ export function editCell(edits: JournalEdits, key: string, edit: CellEdit): Jour
     marks[key] = edit;
     att[key] = "present";
   }
-  return { marks, att };
+  return Object.keys(comments).length ? { marks, att, comments } : { marks, att };
 }
 
 /** Отметка посещаемости одного ученика на уроке. */
@@ -193,7 +261,7 @@ export function setStatus(edits: JournalEdits, key: string, status: AttendanceSt
   const att = { ...edits.att, [key]: status };
   // Отсутствующему оценку не ставят.
   const marks = isAbsent(status) ? { ...edits.marks, [key]: null } : edits.marks;
-  return { marks, att };
+  return { ...edits, marks, att };
 }
 
 /** «Отметить всех присутствующими» на уроке. */

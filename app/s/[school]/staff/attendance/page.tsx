@@ -2,15 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { I } from "@/components/icons";
 import AttendanceRoster from "@/components/staff/AttendanceRoster";
+import { StatePills } from "@/components/staff/bits";
 import DateNav from "@/components/staff/DateNav";
 import { Empty, PageTitle, SubjectDot } from "@/components/ui";
 import { getLang, schoolCtx, type SchoolParams } from "@/lib/ctx";
-import { dayOffReason, lessonsOn, nextSchoolDay, nowTashkentHM, subjectById } from "@/lib/data";
-import type { AttendanceStatus } from "@/lib/data/types";
+import { addDays, dayOffReason, nowTashkentHM, subjectById } from "@/lib/data";
 import { fmtDayLong, plural, tr } from "@/lib/i18n";
-import { lastSchoolDay, lessonKey, prevSchoolDay } from "@/lib/journal";
+import { lessonKey } from "@/lib/journal";
+import { isISODate, roomLabel } from "@/lib/staff/format";
+import { baseStatuses, classNameOf, classStudents, untakenSeed } from "@/lib/staff/records";
+import { applyChanges, demoLessonChanges, isActive, meId, teacherLessonsOn } from "@/lib/staff/schedule";
+import { lessonHref, staffDict } from "@/lib/staff/view";
 
-// Посещаемость: день (?date=) и урок (?lesson=<номер>) — в адресе; отметки — локальные (демо).
+// Посещаемость по моим урокам: день (?date=) и урок (?lesson=<номер>) — в адресе. Отметки — общие
+// с листом урока и журналом (DEMO_KEYS.attendanceEdits); править можно 7 дней после урока.
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: tr(await getLang(), { ru: "Посещаемость", uz: "Davomat" }) };
@@ -18,26 +23,52 @@ export async function generateMetadata(): Promise<Metadata> {
 
 type Search = Promise<{ date?: string; lesson?: string }>;
 
+const WINDOW = 7;
+
 export default async function StaffAttendance({ params, searchParams }: { params: SchoolParams; searchParams: Search }) {
   const { lang, base, data } = await schoolCtx(params);
   const sp = await searchParams;
   const t = (s: { ru: string; uz: string }) => tr(lang, s);
+  const me = meId(data);
+  const dict = staffDict(data);
+  const changes = demoLessonChanges(data, me);
+  const dayLessons = (d: string) => applyChanges(teacherLessonsOn(data, d, me), changes, { date: d, teacherId: me, bells: data.bells });
+  const teaching = (d: string) => teacherLessonsOn(data, d, me).length > 0;
 
   const yearStart = data.quarters[0].start;
-  const last = lastSchoolDay(data);
-  const date = sp.date && /^\d{4}-\d{2}-\d{2}$/.test(sp.date) && sp.date >= yearStart && sp.date <= data.today ? sp.date : last;
-  const lessons = lessonsOn(data, date);
+  const lastTeaching = (from: string) => {
+    for (let i = 0; i < 60; i++) {
+      const d = addDays(from, -i);
+      if (d < yearStart) break;
+      if (teaching(d)) return d;
+    }
+    return from;
+  };
+  const last = lastTeaching(data.today);
+  const date = isISODate(sp.date) && sp.date >= yearStart && sp.date <= data.today ? sp.date : last;
+  const lessons = dayLessons(date);
+  const active = lessons.filter(isActive);
 
   // По умолчанию — идущий (или последний начавшийся) урок сегодня, иначе первый урок дня.
   const now = nowTashkentHM();
-  const fallback = date === data.today ? ([...lessons].reverse().find((l) => l.start <= now) ?? lessons[0]) : lessons[0];
-  const lesson = lessons.find((l) => String(l.period) === sp.lesson) ?? fallback;
+  const fallback = date === data.today ? ([...active].reverse().find((l) => l.start <= now) ?? active[0]) : active[0];
+  const lesson = lessons.find((l) => String(l.period) === sp.lesson) ?? fallback ?? lessons[0];
 
-  const prev = prevSchoolDay(data, date);
-  const nextCand = nextSchoolDay(data, date);
-  const next = nextCand !== date && nextCand <= data.today ? nextCand : null;
+  const prevDay = (() => {
+    const d = lastTeaching(addDays(date, -1));
+    return d < date && teaching(d) ? d : null;
+  })();
+  const nextDay = (() => {
+    for (let i = 1; i < 30; i++) {
+      const d = addDays(date, i);
+      if (d > data.today) return null;
+      if (teaching(d)) return d;
+    }
+    return null;
+  })();
   const href = (d: string, p?: number) => `${base}/staff/attendance?date=${d}${p ? `&lesson=${p}` : ""}`;
-  const className = tr(lang, data.classGroup.name);
+  const untaken = untakenSeed(data, me);
+  const readOnly = date < addDays(data.today, -WINDOW);
 
   const arrow = (to: string | null, label: string, Icon: (p: { size?: number }) => React.ReactNode) =>
     to ? (
@@ -50,24 +81,22 @@ export default async function StaffAttendance({ params, searchParams }: { params
       </span>
     );
 
-  const base_: Record<string, AttendanceStatus> = {};
-  if (lesson) for (const a of data.attendance) if (a.date === date && a.period === lesson.period) base_[a.studentId] = a.status;
-
   return (
     <>
       <PageTitle>{t({ ru: "Посещаемость", uz: "Davomat" })}</PageTitle>
 
       <div className="card card-pad mb-4 flex flex-wrap items-end gap-x-5 gap-y-3">
         <div className="flex items-end gap-2">
-          {arrow(prev, t({ ru: "Предыдущий учебный день", uz: "Oldingi o'quv kuni" }), I.ChevronLeft)}
+          {arrow(prevDay, t({ ru: "Предыдущий учебный день", uz: "Oldingi o'quv kuni" }), I.ChevronLeft)}
           <DateNav label={t({ ru: "Дата", uz: "Sana" })} value={date} min={yearStart} max={data.today} hrefFor={`${base}/staff/attendance?date=`} />
-          {arrow(next, t({ ru: "Следующий учебный день", uz: "Keyingi o'quv kuni" }), I.ChevronRight)}
+          {arrow(nextDay, t({ ru: "Следующий учебный день", uz: "Keyingi o'quv kuni" }), I.ChevronRight)}
         </div>
         <div className="min-w-[200px] flex-1 pb-1">
           <div className="text-[16px] font-bold first-letter:uppercase">{fmtDayLong(lang, date)}</div>
           <div className="text-[14px] text-muted">
-            {className} ·{" "}
-            {lessons.length ? t({ ru: `${lessons.length} ${plural(lessons.length, "урок", "урока", "уроков")}`, uz: `${lessons.length} ta dars` }) : t({ ru: "уроков нет", uz: "darslar yo'q" })}
+            {lessons.length
+              ? t({ ru: `${active.length} ${plural(active.length, "мой урок", "моих урока", "моих уроков")}`, uz: `${active.length} ta darsim` })
+              : t({ ru: "у вас нет уроков", uz: "sizda darslar yo'q" })}
           </div>
         </div>
         {date !== last && (
@@ -81,8 +110,8 @@ export default async function StaffAttendance({ params, searchParams }: { params
       {!lesson ? (
         <div className="card card-pad">
           <Empty icon={I.Calendar}>
-            <div className="font-bold text-ink">{t(dayOffReason(date) ?? { ru: "Выходной", uz: "Dam olish kuni" })}</div>
-            <div className="mt-1">{t({ ru: "В этот день уроков нет.", uz: "Bu kunda darslar yo'q." })}</div>
+            <div className="font-bold text-ink">{t(dayOffReason(date) ?? { ru: "Нет уроков", uz: "Darslar yo'q" })}</div>
+            <div className="mt-1">{t({ ru: "В этот день у вас нет уроков.", uz: "Bu kunda sizda darslar yo'q." })}</div>
             <Link href={href(last)} className="mt-3 inline-flex min-h-10 items-center gap-1 font-bold text-pri-text hover:underline">
               {t({ ru: "К последнему учебному дню", uz: "Oxirgi o'quv kuniga" })}
               <I.ChevronRight size={16} />
@@ -97,34 +126,55 @@ export default async function StaffAttendance({ params, searchParams }: { params
               const on = l.period === lesson.period;
               return (
                 <Link
-                  key={l.period}
+                  key={l.key}
                   href={href(date, l.period)}
                   scroll={false}
                   aria-current={on ? "page" : undefined}
-                  className={`flex min-w-[190px] flex-none items-center gap-3 rounded-card border px-3 py-2.5 ${on ? "border-pri bg-pri-soft" : "border-line bg-surface hover:bg-surface-2"}`}
+                  className={`flex min-w-[200px] flex-none items-center gap-3 rounded-card border px-3 py-2.5 ${on ? "border-pri bg-pri-soft" : "border-line bg-surface hover:bg-surface-2"} ${isActive(l) ? "" : "opacity-70"}`}
                 >
-                  <span className={`flex h-9 w-9 flex-none items-center justify-center rounded-full text-[14px] font-extrabold ${on ? "bg-pri text-pri-ink" : "bg-surface-2 text-ink-2"}`}>
-                    {l.period}
-                  </span>
+                  <span className={`flex h-9 w-9 flex-none items-center justify-center rounded-full text-[14px] font-extrabold ${on ? "bg-pri text-pri-ink" : "bg-surface-2 text-ink-2"}`}>{l.period}</span>
                   <span className="min-w-0">
                     <span className="block text-[14.5px] font-bold">
-                      <SubjectDot subject={s} label={tr(lang, s.name)} />
+                      <SubjectDot subject={s} label={`${tr(lang, s.name)} · ${tr(lang, classNameOf(data, l.classId))}`} />
                     </span>
                     <span className="block truncate text-[12.5px] text-muted">
-                      {l.start}–{l.end} · {t({ ru: `каб. ${l.room}`, uz: `${l.room}-xona` })}
+                      {l.start}–{l.end} · {tr(lang, roomLabel(l.room))}
                     </span>
                   </span>
                 </Link>
               );
             })}
           </nav>
-          <AttendanceRoster
-            key={lessonKey(date, lesson.period)}
-            lessonKey={lessonKey(date, lesson.period)}
-            title={`${t({ ru: `${lesson.period} урок`, uz: `${lesson.period}-dars` })} · ${tr(lang, subjectById(data, lesson.subjectId).name)} · ${lesson.start}–${lesson.end}`}
-            students={data.classGroup.students.map((s) => ({ id: s.id, name: `${s.lastName} ${s.firstName}` }))}
-            base={base_}
-          />
+          <div className="grid gap-3">
+            {lesson.state !== "normal" && (
+              <div className="card card-pad flex flex-wrap items-center gap-2">
+                <StatePills l={lesson} dict={dict} lang={lang} />
+              </div>
+            )}
+            {isActive(lesson) ? (
+              <>
+                <AttendanceRoster
+                  key={lesson.key}
+                  lessonKey={lessonKey(date, lesson.period)}
+                  fullKey={lesson.key}
+                  classId={lesson.classId}
+                  title={`${t({ ru: `${lesson.period} урок`, uz: `${lesson.period}-dars` })} · ${tr(lang, subjectById(data, lesson.subjectId).name)} · ${tr(lang, classNameOf(data, lesson.classId))}`}
+                  students={classStudents(data, lesson.classId).map((s) => ({ id: s.id, name: `${s.lastName} ${s.firstName}` }))}
+                  base={baseStatuses(data, lesson, me)}
+                  untaken={date >= data.today || untaken.has(lesson.key)}
+                  readOnly={readOnly}
+                />
+                <Link href={lessonHref(base, lesson)} className="btn btn-sec justify-self-start">
+                  <I.Notebook size={18} />
+                  {t({ ru: "Открыть урок: тема, задание, оценки", uz: "Darsni ochish: mavzu, vazifa, baholar" })}
+                </Link>
+              </>
+            ) : (
+              <div className="card card-pad">
+                <Empty icon={I.Calendar}>{t({ ru: "Урок отменён или его ведёт другой учитель — посещаемость не отмечается.", uz: "Dars bekor qilingan yoki uni boshqa o'qituvchi o'tadi — davomat belgilanmaydi." })}</Empty>
+              </div>
+            )}
+          </div>
         </div>
       )}
     </>

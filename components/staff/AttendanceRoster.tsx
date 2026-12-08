@@ -1,13 +1,15 @@
 "use client";
 
 import { I } from "@/components/icons";
-import { useSchool, useT } from "@/components/school/SchoolProvider";
-import type { AttendanceStatus } from "@/lib/data/types";
+import { useT } from "@/components/school/SchoolProvider";
+import type { AttendanceStatus } from "@/lib/data/helpers";
 import type { L } from "@/lib/i18n";
 import { cellKey, countStatuses, markAllPresent, setStatus, STATUSES } from "@/lib/journal";
-import { useJournalEdits } from "./useJournalEdits";
+import { markTaken } from "@/lib/staff/attendance";
+import { useAttendance, useJournalEdits } from "./store";
 
-// Отметки посещаемости на уроке. Правки — локальные (демо), общие с журналом.
+// Отметки посещаемости на уроке. Правки — локальные (демо), общие с журналом и листом урока
+// (DEMO_KEYS.attendanceEdits): любое сохранение отмечает урок как «посещаемость отмечена».
 
 const LABEL: Record<AttendanceStatus, { full: L; short: L; on: string; dot: string }> = {
   present: { full: { ru: "Присутствует", uz: "Keldi" }, short: { ru: "Был", uz: "Keldi" }, on: "bg-good-soft text-good", dot: "bg-good" },
@@ -23,10 +25,33 @@ const SUMMARY: Record<AttendanceStatus, L> = {
   late: { ru: "опоздали", uz: "kechikdi" },
 };
 
-export default function AttendanceRoster({ lessonKey, title, students, base }: { lessonKey: string; title: string; students: { id: string; name: string }[]; base: Record<string, AttendanceStatus> }) {
-  const { school } = useSchool();
+export default function AttendanceRoster({
+  lessonKey,
+  fullKey,
+  classId,
+  title,
+  students,
+  base,
+  untaken,
+  readOnly,
+}: {
+  /** «дата:урок» — ключ колонки журнала. */
+  lessonKey: string;
+  /** «дата:урок:класс» — ключ урока. */
+  fullKey: string;
+  classId: string;
+  title: string;
+  students: { id: string; name: string }[];
+  base: Record<string, AttendanceStatus>;
+  /** По данным посещаемость ещё не отмечена. */
+  untaken: boolean;
+  /** Вне окна правки (7 дней). */
+  readOnly: boolean;
+}) {
   const t = useT();
-  const { edits, update } = useJournalEdits(school.slug);
+  const { edits, update } = useJournalEdits(classId);
+  const att = useAttendance();
+  const taken = Boolean(att.store.taken[fullKey]) || !untaken;
   const status = (id: string): AttendanceStatus => edits.att[cellKey(lessonKey, id)] ?? base[id] ?? "present";
   const counts = countStatuses(students.map((s) => status(s.id)));
   const edited = (id: string) => {
@@ -37,23 +62,31 @@ export default function AttendanceRoster({ lessonKey, title, students, base }: {
   return (
     <section className="card overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line p-4 sm:px-5">
-        <h2 className="text-[16px] font-bold">{title}</h2>
-        <button
-          type="button"
-          className="btn btn-sec"
-          onClick={() =>
-            update((e) =>
-              markAllPresent(
-                e,
-                lessonKey,
-                students.map((s) => s.id),
-              ),
-            )
-          }
-        >
-          <I.CheckCircle size={18} />
-          {t({ ru: "Отметить всех присутствующими", uz: "Hammasi keldi deb belgilash" })}
-        </button>
+        <div className="min-w-0">
+          <h2 className="text-[16px] font-bold">{title}</h2>
+          <p className={`mt-0.5 text-[13px] font-semibold ${taken ? "text-good" : "text-bad"}`}>
+            {taken ? t({ ru: "Посещаемость отмечена", uz: "Davomat belgilangan" }) : t({ ru: "Посещаемость не отмечена", uz: "Davomat belgilanmagan" })}
+          </p>
+        </div>
+        {!readOnly && (
+          <button
+            type="button"
+            className="btn btn-sec"
+            onClick={() => {
+              update((e) =>
+                markAllPresent(
+                  e,
+                  lessonKey,
+                  students.map((s) => s.id),
+                ),
+              );
+              att.update((s) => markTaken(s, fullKey));
+            }}
+          >
+            <I.CheckCircle size={18} />
+            {t({ ru: "Все на месте", uz: "Hammasi joyida" })}
+          </button>
+        )}
       </div>
 
       <div className="grid grid-cols-2 gap-2 border-b border-line p-4 sm:grid-cols-4 sm:px-5" aria-live="polite">
@@ -85,10 +118,11 @@ export default function AttendanceRoster({ lessonKey, title, students, base }: {
                       type="button"
                       role="radio"
                       aria-checked={on}
+                      disabled={readOnly}
                       title={t(LABEL[st].full)}
                       onClick={() => update((e) => setStatus(e, cellKey(lessonKey, s.id), st))}
                       aria-label={t(LABEL[st].full)}
-                      className={`min-h-10 rounded-btn px-2 text-[13px] font-bold sm:min-w-[72px] sm:px-3 ${on ? LABEL[st].on : "text-muted hover:bg-surface-2 hover:text-ink"}`}
+                      className={`min-h-10 rounded-btn px-2 text-[13px] font-bold disabled:cursor-not-allowed sm:min-w-[72px] sm:px-3 ${!on && readOnly ? "opacity-50" : ""} ${on ? LABEL[st].on : "text-muted hover:bg-surface-2 hover:text-ink"}`}
                     >
                       {t(LABEL[st].short)}
                     </button>
@@ -104,10 +138,12 @@ export default function AttendanceRoster({ lessonKey, title, students, base }: {
         <span className="mt-px flex-none">
           <I.Info size={16} />
         </span>
-        {t({
-          ru: "Демо: изменения сохраняются только в этом браузере. Отметки видны и в журнале.",
-          uz: "Demo: o'zgarishlar faqat shu brauzerda saqlanadi. Belgilar jurnalda ham ko'rinadi.",
-        })}
+        {readOnly
+          ? t({ ru: "Посещаемость правится 7 дней после урока. Исправить отметку можно через администрацию.", uz: "Davomat darsdan keyin 7 kun ichida o'zgartiriladi. Belgini ma'muriyat orqali tuzatish mumkin." })
+          : t({
+              ru: "Демо: изменения сохраняются только в этом браузере. Отметки видны в журнале, на странице урока и у классного руководителя.",
+              uz: "Demo: o'zgarishlar faqat shu brauzerda saqlanadi. Belgilar jurnalda, dars sahifasida va sinf rahbarida ko'rinadi.",
+            })}
       </p>
     </section>
   );

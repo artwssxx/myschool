@@ -95,7 +95,20 @@ export function MarksQuarterPicker({
 }
 
 /** «По предметам»: оценки четверти, средний, прогноз/итог, динамика. */
-export function MarksBySubject({ lang, data, rows, quarterLive }: { lang: Lang; data: SchoolData; rows: SubjectSummary[]; quarterLive: boolean }) {
+export function MarksBySubject({
+  lang,
+  data,
+  rows,
+  quarterLive,
+  planHref,
+}: {
+  lang: Lang;
+  data: SchoolData;
+  rows: SubjectSummary[];
+  quarterLive: boolean;
+  /** Ссылка на планировщик по предмету: «До 5: ещё 2 пятёрки» становится ссылкой. */
+  planHref?: (subjectId: string) => string;
+}) {
   const withMarks = rows.filter((r) => r.marks.length);
   // В первой четверти сравнивать не с чем — колонку динамики не показываем.
   const hasTrend = rows.some((r) => r.trend);
@@ -138,14 +151,20 @@ export function MarksBySubject({ lang, data, rows, quarterLive }: { lang: Lang; 
                   </span>
                 )}
               </div>
-              {quarterLive && r.toNext != null && r.toNext <= 5 && r.grade != null && (
-                <div className="mt-2 text-[12.5px] font-semibold text-pri-text">
-                  {tr(lang, {
-                    ru: `До «${r.grade + 1}»: ещё ${r.toNext} ${plural(r.toNext, "пятёрка", "пятёрки", "пятёрок")}`,
-                    uz: `«${r.grade + 1}» uchun yana ${r.toNext} ta «5» kerak`,
-                  })}
-                </div>
-              )}
+              {quarterLive && r.toNext != null && r.toNext <= 5 && r.grade != null && (() => {
+                const text = tr(lang, {
+                  ru: `До «${r.grade + 1}»: ещё ${r.toNext} ${plural(r.toNext, "пятёрка", "пятёрки", "пятёрок")}`,
+                  uz: `«${r.grade + 1}» uchun yana ${r.toNext} ta «5» kerak`,
+                });
+                return planHref ? (
+                  <Link href={planHref(r.subject.id)} className="mt-1 inline-flex min-h-8 items-center gap-1 text-[12.5px] font-semibold text-pri-text hover:underline">
+                    {text}
+                    <I.ChevronRight size={13} />
+                  </Link>
+                ) : (
+                  <div className="mt-2 text-[12.5px] font-semibold text-pri-text">{text}</div>
+                );
+              })()}
             </div>
           </li>
         ))}

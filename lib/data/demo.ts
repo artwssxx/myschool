@@ -399,6 +399,7 @@ export function buildDemoData(school: SchoolConfig, today: string): SchoolData {
       subjects,
       staff: dir.staff,
       homeroomTeacherId: classGroup.homeroomTeacherId,
+      classId: classGroup.id,
       timetable,
       marks,
       homework,

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { I } from "@/components/icons";
 import { LinkTabs, PageTitle } from "@/components/ui";
 import { MarksByDay, MarksBySubject, MarksGradeBook, MarksLegend, MarksQuarterPicker, MarksRank, MarksSummary } from "@/components/student/MarksViews";
 import { getLang, schoolCtx, type SchoolParams } from "@/lib/ctx";
@@ -59,7 +61,7 @@ export default async function MarksPage({ params, searchParams }: { params: Scho
           rank={classRank(data, quarter)}
           rankHref={href("rank")}
         />
-        <MarksBySubject lang={lang} data={data} rows={rows} quarterLive={quarterLive} />
+        <MarksBySubject lang={lang} data={data} rows={rows} quarterLive={quarterLive} planHref={quarterLive ? (id) => `${base}/app/marks/plan?subject=${id}` : undefined} />
         <MarksLegend lang={lang} />
       </>
     );
@@ -93,7 +95,16 @@ export default async function MarksPage({ params, searchParams }: { params: Scho
 
   return (
     <>
-      <PageTitle>{tr(lang, { ru: "Оценки", uz: "Baholar" })}</PageTitle>
+      <PageTitle
+        actions={
+          <Link href={`${base}/app/marks/plan`} className="btn btn-sec">
+            <I.Target size={16} />
+            {tr(lang, { ru: "Что нужно для «5»", uz: "«5» uchun nima kerak" })}
+          </Link>
+        }
+      >
+        {tr(lang, { ru: "Оценки", uz: "Baholar" })}
+      </PageTitle>
       <LinkTabs items={tabs.map((t) => ({ href: href(t.key), label: t.label, on: t.key === tab }))} />
       {body}
     </>

@@ -9,6 +9,7 @@ import { useSchool, useT } from "@/components/school/SchoolProvider";
 import { LangSwitch, SchemeToggle } from "@/components/school/Toggles";
 import type { L } from "@/lib/i18n";
 import type { ModuleKey } from "@/lib/schools/types";
+import { DEMO_KEYS, useDemoState } from "@/lib/demo-store";
 import { NAV, ROLE_LABEL, ROLE_ROOT, type Role } from "./nav";
 
 export type { Role } from "./nav";
@@ -34,6 +35,10 @@ export default function Shell({ role, person, headerExtra, children }: { role: R
     }))
     .filter((g) => g.items.length);
   const all = groups.flatMap((g) => g.items);
+  // Нижняя панель: 4 раздела, которые пользователь выбрал в настройках (settings.<роль>.tabs), иначе — по умолчанию.
+  const [userSettings] = useDemoState<{ tabs?: string[] }>(`${DEMO_KEYS.settings}.${role}`, {});
+  const chosen = (userSettings.tabs ?? []).filter((k) => all.some((i) => i.key === k)).slice(0, 4);
+  const tabKeys = chosen.length ? chosen : NAV[role].tabs;
   const home = root;
   const isOn = (href: string) => (href === home ? path === href || path === `${href}/` : path === href || path.startsWith(`${href}/`));
   const current = all.find((i) => isOn(i.href));
@@ -117,26 +122,32 @@ export default function Shell({ role, person, headerExtra, children }: { role: R
               </button>
             </div>
             <div className="flex-1">{nav}</div>
+            <div className="flex items-center gap-2 px-2 sm:hidden">
+              <LangSwitch lang={lang} />
+              <SchemeToggle slug={school.slug} />
+            </div>
             {personCard}
           </aside>
         </div>
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-line bg-bg/90 px-4 backdrop-blur-sm sm:px-8">
+        <header className="sticky top-0 z-20 flex min-h-16 items-center justify-between gap-3 border-b border-line bg-bg/90 px-4 backdrop-blur-sm sm:px-8" style={{ paddingTop: "var(--tg-safe-top, 0px)" }}>
           <div className="flex min-w-0 items-center gap-3">
             <button className="flex h-10 w-10 flex-none items-center justify-center rounded-btn border border-line-2 lg:hidden" onClick={() => setOpen(true)} aria-label={t({ ru: "Открыть меню", uz: "Menyuni ochish" })}>
               <I.Menu size={19} />
             </button>
-            <Link href={`${base}/`} className="flex items-center gap-2 lg:hidden">
+            <Link href={`${base}/`} className="hidden items-center gap-2 sm:flex lg:hidden">
               <Logo school={school} size={28} />
             </Link>
             <div className="truncate text-[15px] font-bold text-ink-2">{current ? t(current.label) : school.appName}</div>
           </div>
           <div className="flex flex-none items-center gap-2">
             {headerExtra}
-            <LangSwitch lang={lang} />
-            <SchemeToggle slug={school.slug} />
+            <span className="hidden sm:contents">
+              <LangSwitch lang={lang} />
+              <SchemeToggle slug={school.slug} />
+            </span>
           </div>
         </header>
         <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 pb-28 pt-6 sm:px-8 lg:pb-12">{children}</main>
@@ -144,9 +155,10 @@ export default function Shell({ role, person, headerExtra, children }: { role: R
 
       {/* Нижняя панель на телефоне */}
       {(
-        <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-surface px-1 pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label={t({ ru: "Основные разделы", uz: "Asosiy bo'limlar" })}>
+        <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-surface px-1 pb-[max(env(safe-area-inset-bottom),var(--tg-safe-bottom,0px))] lg:hidden" aria-label={t({ ru: "Основные разделы", uz: "Asosiy bo'limlar" })}>
           {all
-            .filter((i) => NAV[role].tabs.includes(i.key))
+            .filter((i) => tabKeys.includes(i.key))
+            .sort((a, b) => tabKeys.indexOf(a.key) - tabKeys.indexOf(b.key))
             .map((i) => {
               const on = isOn(i.href);
               return (

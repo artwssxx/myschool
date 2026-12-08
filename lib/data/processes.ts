@@ -8,6 +8,7 @@ import type {
   Feedback,
   Homework,
   Lesson,
+  LessonChange,
   Mark,
   Message,
   Notification,
@@ -42,6 +43,7 @@ export interface ProcessInput {
   subjects: Subject[];
   staff: StaffMember[];
   homeroomTeacherId: string;
+  classId: string;
   timetable: Lesson[];
   marks: Mark[];
   homework: Homework[];
@@ -63,6 +65,7 @@ export interface Processes {
   clubs: Club[];
   events: SchoolEvent[];
   feedback: Feedback[];
+  lessonChanges: LessonChange[];
 }
 
 export function buildProcesses(inp: ProcessInput, r: Rng): Processes {
@@ -389,7 +392,28 @@ export function buildProcesses(inp: ProcessInput, r: Rng): Processes {
     { id: "fb3", from: "Родитель ученика 8-А", role: "parent", kind: "idea", title: "Уведомления о пропусках сразу после урока", text: "Хотелось бы узнавать о пропуске в тот же час, а не вечером.", date: addDays(today, -3), status: "new" },
     { id: "fb4", from: studentName(other[4] ?? me), role: "student", kind: "other", title: "Больше книг на английском", text: "В библиотеке мало современной литературы на английском.", date: addDays(today, -2), status: "new" },
     { id: "fb5", from: studentName(other[9] ?? me), role: "student", kind: "problem", title: "Неправильный кабинет в расписании", text: "В среду физика в лаборатории 2, а не в 301.", date: addDays(today, -1), status: "new" },
+    { id: "fb-me", from: studentName(me), role: "student", kind: "idea", title: "Напоминание о домашке вечером", text: "Было бы удобно получать в Telegram список заданий на завтра около 19:00.", date: addDays(today, -8), status: "done", reply: "Спасибо! Вечерняя сводка уже работает в боте школы: включите её в настройках уведомлений." },
   ];
 
-  return { workOffs, excuses, submissions, notifications, messages, clubs, events, feedback };
+  // ── Замены на ближайшие учебные дни у класса демо-ученика.
+  const lessonChanges: LessonChange[] = [];
+  const upcoming: string[] = [];
+  for (let i = 1; i < 21 && upcoming.length < 2; i++) {
+    const d = addDays(today, i);
+    if (inp.lessonsOn(d).length) upcoming.push(d);
+  }
+  const teachers = staff.filter((x) => x.roles.includes("teacher"));
+  if (upcoming[0]) {
+    const ls = inp.lessonsOn(upcoming[0]);
+    const l = ls[Math.min(1, ls.length - 1)];
+    const sub = teachers.find((x) => x.id !== l.teacherId && x.subjectIds.includes(l.subjectId)) ?? teachers.find((x) => x.id !== l.teacherId);
+    if (sub) lessonChanges.push({ id: `lc-${upcoming[0]}-${l.period}`, date: upcoming[0], period: l.period, classId: inp.classId, kind: "substitute", teacherId: sub.id, note: "Учитель на курсах повышения квалификации" });
+  }
+  if (upcoming[1]) {
+    const ls = inp.lessonsOn(upcoming[1]);
+    const l = ls[Math.min(3, ls.length - 1)];
+    lessonChanges.push({ id: `lc-${upcoming[1]}-${l.period}`, date: upcoming[1], period: l.period, classId: inp.classId, kind: "room", room: l.room === "205" ? "301" : "205", note: "В кабинете ремонт проектора" });
+  }
+
+  return { workOffs, excuses, submissions, notifications, messages, clubs, events, feedback, lessonChanges };
 }
