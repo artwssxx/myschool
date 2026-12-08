@@ -11,6 +11,14 @@ export const PRODUCT = {
   rootDomain: process.env.NEXT_PUBLIC_ROOT_DOMAIN || "myschool.uz",
 };
 
+/**
+ * Вход в раздел поступления UniHelper в оформлении школы. ?school= понимает и та версия UniHelper,
+ * где режима школы ещё нет (откроется обычный кабинет), и новая (оформление школы).
+ */
+export function admissionUrl(slug: string): string {
+  return `${PRODUCT.unihelperUrl}/dashboard?school=${encodeURIComponent(slug)}`;
+}
+
 export const PRODUCT_THEME: SchoolTheme = {
   primary: "#0e8a8c",
   accent: "#f2a33a",
