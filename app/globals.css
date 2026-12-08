@@ -43,23 +43,26 @@
   --font-body: var(--ff-body);
 }
 
-html {
-  -webkit-text-size-adjust: 100%;
-}
-body {
-  margin: 0;
-  -webkit-font-smoothing: antialiased;
-}
-button {
-  cursor: pointer;
-  font: inherit;
-}
-button:disabled {
-  cursor: not-allowed;
-}
-:focus-visible {
-  outline: 2px solid var(--pri);
-  outline-offset: 2px;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* В слое base, иначе font: inherit перебивает утилиты (font-bold, text-[..]) и .btn на <button>. */
+  button {
+    cursor: pointer;
+    font: inherit;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 2px solid var(--pri);
+    outline-offset: 2px;
+  }
 }
 
 [data-school] {

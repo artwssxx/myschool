@@ -35,3 +35,22 @@ describe("demo data", () => {
     expect(quarterGrade(2.4)).toBe(2);
   });
 });
+
+describe("контрольные", () => {
+  it("не больше одной в неделю по предмету", async () => {
+    const { SCHOOLS } = await import("@/schools");
+    for (const school of SCHOOLS) {
+      const d = getSchoolData(school, "2026-12-09");
+      const perWeek = new Map<string, Set<string>>();
+      for (const m of d.marks.filter((x) => x.kind === "control")) {
+        const [y, mo, dd] = m.date.split("-").map(Number);
+        const t = Date.UTC(y, mo - 1, dd);
+        const monday = new Date(t - ((new Date(t).getUTCDay() + 6) % 7) * 86400000).toISOString().slice(0, 10);
+        const k = `${m.subjectId}:${monday}`;
+        if (!perWeek.has(k)) perWeek.set(k, new Set());
+        perWeek.get(k)!.add(m.date);
+      }
+      for (const dates of perWeek.values()) expect(dates.size).toBe(1);
+    }
+  });
+});

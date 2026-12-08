@@ -282,6 +282,7 @@ export function buildDemoData(school: SchoolConfig, today: string): SchoolData {
   const attendance: AttendanceRecord[] = [];
   const topicCounter = new Map<string, number>();
   const controlCount = new Map<string, number>();
+  const controlWeeks = new Set<string>();
   const quarterOf = (date: string) => QUARTERS.find((q) => date >= q.start && date <= q.end)?.n ?? 0;
 
   for (const date of days) {
@@ -297,8 +298,13 @@ export function buildDemoData(school: SchoolConfig, today: string): SchoolData {
       topicCounter.set(sd.id, tc);
       const topic = sd.topics ? sd.topics[Math.floor(tc / 3) % sd.topics.length] : undefined;
       // Контрольная раз в ~4 недели по предмету, в первый урок недели.
-      const isControl = !!sd.topics && weekIndex % 4 === seeds.indexOf(sd) % 4 && lessons.find((x) => x.subjectId === sd.id) === l && dr() < 0.55;
-      if (isControl) controlCount.set(sd.id, (controlCount.get(sd.id) ?? 0) + 1);
+      // Не больше одной контрольной по предмету за неделю.
+      const weekKey = `${sd.id}:${weekIndex}`;
+      const isControl = !!sd.topics && !controlWeeks.has(weekKey) && weekIndex % 4 === seeds.indexOf(sd) % 4 && lessons.find((x) => x.subjectId === sd.id) === l && dr() < 0.55;
+      if (isControl) {
+        controlWeeks.add(weekKey);
+        controlCount.set(sd.id, (controlCount.get(sd.id) ?? 0) + 1);
+      }
       for (const st of students) {
         if (sick.has(st.id)) {
           attendance.push({ studentId: st.id, date, period: l.period, subjectId: l.subjectId, status: dr() < 0.6 ? "excused" : "absent" });
