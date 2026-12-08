@@ -4,7 +4,7 @@ import { fontVariables } from "./fonts";
 import { getLang } from "@/lib/ctx";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://myschool-uz.vercel.app"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://my-school-uz.vercel.app"),
   title: { default: "my.school — цифровая школа в стиле вашей школы", template: "%s" },
   description:
     "Платформа для школ Ташкента: расписание, оценки, домашка, посещаемость, ИИ-помощник и поступление в вузы — в фирменном стиле каждой школы.",
