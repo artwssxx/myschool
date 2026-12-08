@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import ThemeScope from "@/components/school/ThemeScope";
+import TelegramBridge from "@/components/telegram/TelegramBridge";
 import { SchoolProvider } from "@/components/school/SchoolProvider";
 import { schoolCtx, type SchoolParams } from "@/lib/ctx";
 import { getSchool } from "@/schools";
@@ -19,7 +20,10 @@ export default async function SchoolLayout({ children, params }: { children: Rea
   const { school, lang, base } = await schoolCtx(params);
   return (
     <ThemeScope slug={school.slug} theme={school.theme}>
-      <SchoolProvider value={{ school, lang, base }}>{children}</SchoolProvider>
+      <SchoolProvider value={{ school, lang, base }}>
+        <TelegramBridge />
+        {children}
+      </SchoolProvider>
     </ThemeScope>
   );
 }

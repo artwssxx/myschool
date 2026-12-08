@@ -31,3 +31,12 @@ export const PRODUCT_THEME: SchoolTheme = {
   pattern: "girih",
   logo: { mark: "hex", initials: "m" },
 };
+
+/** Имя Telegram-бота платформы (без @), задаётся в NEXT_PUBLIC_TELEGRAM_BOT. */
+export const TELEGRAM_BOT = (process.env.NEXT_PUBLIC_TELEGRAM_BOT || "").replace(/^@/, "");
+
+/** Ссылка на бота с параметром /start (null — бот ещё не подключён). */
+export function telegramStartLink(payload: string): string | null {
+  if (!TELEGRAM_BOT) return null;
+  return `https://t.me/${TELEGRAM_BOT}?start=${encodeURIComponent(payload)}`;
+}

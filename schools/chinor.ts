@@ -1,4 +1,4 @@
-import type { SchoolConfig } from "@/lib/schools/types";
+import { ALL_MODULES, type SchoolConfig } from "@/lib/schools/types";
 
 // Демо-школа: классическая общеобразовательная школа. Строгий тёмно-синий с золотом, засечки.
 const chinor: SchoolConfig = {
@@ -22,7 +22,7 @@ const chinor: SchoolConfig = {
   grades: [5, 6, 7, 8, 9, 10, 11],
   weekDays: 5,
   grading: "five",
-  modules: ["today", "timetable", "marks", "homework", "attendance", "assistant", "library", "news", "admission"],
+  modules: [...ALL_MODULES],
   admission: { enabled: true },
   theme: {
     primary: "#1f3a6d",

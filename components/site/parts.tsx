@@ -48,7 +48,7 @@ export function schoolStats(school: SchoolConfig, lang: Lang): { value: string; 
 }
 
 /** Разделы кабинета ученика: что внутри. */
-export const MODULES: Record<ModuleKey, { icon: (p: { size?: number }) => React.ReactNode; title: L; text: L }> = {
+export const MODULES: Partial<Record<ModuleKey, { icon: (p: { size?: number }) => React.ReactNode; title: L; text: L }>> = {
   today: {
     icon: I.Home,
     title: { ru: "День одним экраном", uz: "Kun bir qarashda" },

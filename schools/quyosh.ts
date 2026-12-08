@@ -1,4 +1,4 @@
-import type { SchoolConfig } from "@/lib/schools/types";
+import { ALL_MODULES, type SchoolConfig } from "@/lib/schools/types";
 
 // Демо-школа: начальная школа. Тёплые коралловые и бирюзовые цвета, крупные скругления, без рамок.
 const quyosh: SchoolConfig = {
@@ -22,7 +22,7 @@ const quyosh: SchoolConfig = {
   weekDays: 5,
   grading: "five",
   // В начальной школе поступление в вузы не нужно.
-  modules: ["today", "timetable", "marks", "homework", "attendance", "assistant", "library", "news"],
+  modules: ALL_MODULES.filter((m) => !["admission", "rating", "notebooks", "workoffs"].includes(m)),
   admission: { enabled: false },
   theme: {
     primary: "#f2674a",

@@ -2,6 +2,8 @@ import type { L } from "@/lib/i18n";
 import type { SchoolConfig } from "@/lib/schools/types";
 import { FIRST_NAMES_F, FIRST_NAMES_M, LAST_NAMES, SUBJECT_SETS, TEACHER_NAMES, type SubjectSeed } from "./catalog";
 import { addDays, inQuarter, isHoliday, QUARTERS, schoolDaysBetween } from "./calendar";
+import { buildDirectory } from "./directory";
+import { buildProcesses } from "./processes";
 import type {
   AttendanceRecord,
   Bell,
@@ -386,7 +388,37 @@ export function buildDemoData(school: SchoolConfig, today: string): SchoolData {
   if (books[1]) books[1].loanDue = addDays(today, 9);
   if (books[4]) books[4].loanDue = addDays(today, 2);
 
+  // Вся школа и общие процессы — отдельными потоками случайных чисел, чтобы не менять данные выше.
+  const dir = buildDirectory(school, rng(`${seed}:dir`), { classGroup, teachers: teacherList, subjects, me });
+  const processes = buildProcesses(
+    {
+      school,
+      today,
+      me,
+      students,
+      subjects,
+      staff: dir.staff,
+      homeroomTeacherId: classGroup.homeroomTeacherId,
+      timetable,
+      marks,
+      homework,
+      attendance,
+      controls,
+      lessonsOn,
+      parentId: dir.parent.id,
+      parentName: dir.parent.name,
+      directorId: dir.people.directorId,
+      deputyId: dir.people.deputyId,
+    },
+    rng(`${seed}:proc`),
+  );
+
   return {
+    ...processes,
+    classes: dir.classes,
+    staff: dir.staff,
+    parent: dir.parent,
+    people: dir.people,
     today,
     quarters: QUARTERS,
     currentQuarter: quarterOf(today) || QUARTERS.find((q) => q.start > today)?.n || 4,

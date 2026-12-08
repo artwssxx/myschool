@@ -9,67 +9,32 @@ import { useSchool, useT } from "@/components/school/SchoolProvider";
 import { LangSwitch, SchemeToggle } from "@/components/school/Toggles";
 import type { L } from "@/lib/i18n";
 import type { ModuleKey } from "@/lib/schools/types";
+import { NAV, ROLE_LABEL, ROLE_ROOT, type Role } from "./nav";
 
-type Icon = (p: { size?: number }) => React.ReactNode;
-type NavItem = { key: string; href: string; label: L; icon: Icon; external?: boolean };
-type NavGroup = { title?: L; items: NavItem[] };
+export type { Role } from "./nav";
 
-const STUDENT_NAV: { title?: L; items: { key: ModuleKey; path: string; label: L; icon: Icon }[] }[] = [
-  { items: [{ key: "today", path: "", label: { ru: "Главная", uz: "Bosh sahifa" }, icon: I.Home }] },
-  {
-    title: { ru: "Учёба", uz: "O'qish" },
-    items: [
-      { key: "timetable", path: "/timetable", label: { ru: "Расписание", uz: "Dars jadvali" }, icon: I.Calendar },
-      { key: "marks", path: "/marks", label: { ru: "Оценки", uz: "Baholar" }, icon: I.Chart },
-      { key: "homework", path: "/homework", label: { ru: "Домашние задания", uz: "Uy vazifalari" }, icon: I.Pencil },
-      { key: "attendance", path: "/attendance", label: { ru: "Посещаемость", uz: "Davomat" }, icon: I.CheckCircle },
-    ],
-  },
-  {
-    title: { ru: "Инструменты", uz: "Vositalar" },
-    items: [
-      { key: "assistant", path: "/assistant", label: { ru: "ИИ-помощник", uz: "AI yordamchi" }, icon: I.Sparkles },
-      { key: "library", path: "/library", label: { ru: "Библиотека", uz: "Kutubxona" }, icon: I.Library },
-    ],
-  },
-  {
-    title: { ru: "Школа", uz: "Maktab" },
-    items: [
-      { key: "news", path: "/news", label: { ru: "Новости", uz: "Yangiliklar" }, icon: I.News },
-      { key: "admission", path: "/admission", label: { ru: "Поступление в вуз", uz: "Oliygohga kirish" }, icon: I.Cap },
-    ],
-  },
-];
-
-const TEACHER_NAV: NavGroup[] = [
-  {
-    items: [
-      { key: "journal", href: "/staff", label: { ru: "Журнал", uz: "Jurnal" }, icon: I.Table },
-      { key: "staff-attendance", href: "/staff/attendance", label: { ru: "Посещаемость", uz: "Davomat" }, icon: I.CheckCircle },
-    ],
-  },
-];
-
-/** Пункты для нижней панели телефона. */
-const TAB_KEYS = ["today", "timetable", "marks", "homework"];
-
-export default function Shell({ role, person, children }: { role: "student" | "teacher"; person: { name: string; sub: L }; children: React.ReactNode }) {
+/**
+ * Оболочка кабинета любой роли: боковое меню (на телефоне — шторка), шапка, нижняя панель.
+ * Меню — из components/app/nav.ts. headerExtra — место в шапке (например, колокольчик уведомлений).
+ */
+export default function Shell({ role, person, headerExtra, children }: { role: Role; person: { name: string; sub: L }; headerExtra?: React.ReactNode; children: React.ReactNode }) {
   const { school, lang, base } = useSchool();
   const t = useT();
   const path = usePathname();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);
 
-  const groups: NavGroup[] =
-    role === "student"
-      ? STUDENT_NAV.map((g) => ({
-          title: g.title,
-          items: g.items.filter((i) => school.modules.includes(i.key)).map((i) => ({ key: i.key, href: `${base}/app${i.path}`, label: i.label, icon: i.icon })),
-        })).filter((g) => g.items.length)
-      : TEACHER_NAV.map((g) => ({ ...g, items: g.items.map((i) => ({ ...i, href: `${base}${i.href}` })) }));
-
+  const root = `${base}${ROLE_ROOT[role]}`;
+  const groups = NAV[role].groups
+    .map((g) => ({
+      title: g.title,
+      items: g.items
+        .filter((i) => role !== "student" || !i.module || school.modules.includes(i.module as ModuleKey))
+        .map((i) => ({ ...i, href: `${root}${i.path}` })),
+    }))
+    .filter((g) => g.items.length);
   const all = groups.flatMap((g) => g.items);
-  const home = role === "student" ? `${base}/app` : `${base}/staff`;
+  const home = root;
   const isOn = (href: string) => (href === home ? path === href || path === `${href}/` : path === href || path.startsWith(`${href}/`));
   const current = all.find((i) => isOn(i.href));
 
@@ -104,14 +69,14 @@ export default function Shell({ role, person, children }: { role: "student" | "t
       <div className="min-w-0">
         <div className="truncate text-[16px] font-extrabold leading-tight">{school.appName}</div>
         <div className="truncate text-[12px]" style={{ color: "var(--side-muted)" }}>
-          {role === "student" ? t({ ru: "Кабинет ученика", uz: "O'quvchi kabineti" }) : t({ ru: "Кабинет учителя", uz: "O'qituvchi kabineti" })}
+          {t(ROLE_LABEL[role])}
         </div>
       </div>
     </Link>
   );
 
   const personCard = (
-    <div className="flex items-center gap-3 rounded-btn px-2 py-2" style={{ color: "var(--side-text)" }}>
+    <Link href={`${base}/login`} title={t({ ru: "Сменить роль", uz: "Rolni almashtirish" })} className="flex items-center gap-3 rounded-btn px-2 py-2 transition-colors hover:bg-[color-mix(in_srgb,var(--side-text)_8%,transparent)]" style={{ color: "var(--side-text)" }}>
       <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-pri text-[14px] font-extrabold text-pri-ink">
         {person.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}
       </span>
@@ -119,7 +84,8 @@ export default function Shell({ role, person, children }: { role: "student" | "t
         <div className="truncate text-[14px] font-bold">{person.name}</div>
         <div className="truncate text-[12px]" style={{ color: "var(--side-muted)" }}>{t(person.sub)}</div>
       </div>
-    </div>
+      <span className="ml-auto flex-none" style={{ color: "var(--side-muted)" }}><I.Swap size={17} /></span>
+    </Link>
   );
 
   return (
@@ -168,6 +134,7 @@ export default function Shell({ role, person, children }: { role: "student" | "t
             <div className="truncate text-[15px] font-bold text-ink-2">{current ? t(current.label) : school.appName}</div>
           </div>
           <div className="flex flex-none items-center gap-2">
+            {headerExtra}
             <LangSwitch lang={lang} />
             <SchemeToggle slug={school.slug} />
           </div>
@@ -176,16 +143,16 @@ export default function Shell({ role, person, children }: { role: "student" | "t
       </div>
 
       {/* Нижняя панель на телефоне */}
-      {role === "student" && (
+      {(
         <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-surface px-1 pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label={t({ ru: "Основные разделы", uz: "Asosiy bo'limlar" })}>
           {all
-            .filter((i) => TAB_KEYS.includes(i.key))
+            .filter((i) => NAV[role].tabs.includes(i.key))
             .map((i) => {
               const on = isOn(i.href);
               return (
                 <Link key={i.key} href={i.href} aria-current={on ? "page" : undefined} className={`flex min-h-[56px] flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-bold ${on ? "text-pri-text" : "text-muted"}`}>
                   <i.icon size={20} />
-                  <span className="max-w-full truncate px-1">{t(i.label).split(" ")[0]}</span>
+                  <span className="max-w-full truncate px-1">{t(i.tab ?? i.label).split(" ")[0]}</span>
                 </Link>
               );
             })}

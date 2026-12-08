@@ -54,3 +54,29 @@ describe("контрольные", () => {
     }
   });
 });
+
+describe("справочник школы и процессы", () => {
+  for (const slug of ["chinor", "kelajak", "quyosh"]) {
+    it(`${slug}: класс демо-ученика и его учителя есть в общем справочнике`, () => {
+      const d = getSchoolData(slug, "2026-12-08");
+      const main = d.classes.find((c) => c.id === d.classGroup.id);
+      expect(main?.students.map((s) => s.id)).toEqual(d.classGroup.students.map((s) => s.id));
+      for (const t of d.teachers) expect(d.staff.some((s) => s.id === t.id)).toBe(true);
+      expect(d.classes.length).toBeGreaterThan(3);
+      expect(d.staff.some((s) => s.roles.includes("librarian"))).toBe(true);
+      expect(d.staff.find((s) => s.id === d.classGroup.homeroomTeacherId)?.roles).toContain("curator");
+      expect(new Set(d.classes.map((c) => c.id)).size).toBe(d.classes.length);
+    });
+    it(`${slug}: у демо-ученика есть открытые отработки, уведомления и справка на рассмотрении`, () => {
+      const d = getSchoolData(slug, "2026-12-08");
+      const open = d.workOffs.filter((w) => w.studentId === d.me.id && w.status === "open");
+      expect(open.length).toBeGreaterThanOrEqual(2);
+      for (const w of open) expect(d.attendance.some((a) => a.studentId === d.me.id && a.date === w.date && a.subjectId === w.subjectId) || w.reason === "low_mark").toBe(true);
+      expect(d.notifications.filter((n) => n.to === d.me.id).length).toBeGreaterThan(3);
+      expect(d.excuses.some((e) => e.studentId === d.me.id && e.status === "pending")).toBe(true);
+      expect(d.clubs.length).toBeGreaterThan(3);
+      expect(new Set(d.workOffs.map((w) => w.id)).size).toBe(d.workOffs.length);
+      expect(new Set(d.submissions.map((w) => w.id)).size).toBe(d.submissions.length);
+    });
+  }
+});

@@ -60,7 +60,25 @@ export type ModuleKey =
   | "assistant"
   | "library"
   | "news"
-  | "admission";
+  | "admission"
+  | "subjects"
+  | "exams"
+  | "workoffs"
+  | "excuses"
+  | "courses"
+  | "notebooks"
+  | "flashcards"
+  | "class"
+  | "teachers"
+  | "clubs"
+  | "rating"
+  | "messages";
+
+/** Все разделы кабинета ученика (для школ, где включено всё). */
+export const ALL_MODULES: ModuleKey[] = [
+  "today", "timetable", "subjects", "marks", "homework", "exams", "workoffs", "attendance", "excuses",
+  "courses", "library", "assistant", "notebooks", "flashcards", "class", "teachers", "clubs", "rating", "news", "admission", "messages",
+];
 
 export interface SchoolConfig {
   /** Адрес школы: поддомен <slug>.myschool.uz и путь /s/<slug>. Только латиница, цифры и дефис. */

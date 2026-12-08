@@ -1,6 +1,6 @@
 # my.school
 
-Платформа для школ Ташкента: кабинет ученика (сегодня, расписание, оценки, домашка, посещаемость, ИИ-помощник, библиотека, новости), кабинет учителя (журнал) и публичная страница школы. Одна кодовая база на все школы, у каждой — свой дизайн. Поступление в вузы — через UniHelper (`artwssxx/unihelper`), оформленный в стиле школы.
+Платформа для школ Ташкента: кабинеты ученика, родителя, учителя (и классного руководителя), администрации и библиотекаря, курсы (LMS), библиотека, Telegram-бот с мини-приложением и публичная страница школы. Одна кодовая база на все школы, у каждой — свой дизайн. Поступление в вузы — через UniHelper (`artwssxx/unihelper`), оформленный в стиле школы.
 
 Функциональный образец — my.iht (`interhousedev/ihsp-web`, `ihsp-backend`). Его код под AGPL-3.0 — **не копировать**, только идеи и сценарии.
 
@@ -17,12 +17,16 @@ Next.js 15 App Router, TypeScript strict, Tailwind v4, Vitest. Деплой — 
 - Кабинет учителя — `app/s/[school]/staff/*` + `components/staff/*` (журнал, отметка присутствия; правки в демо хранятся в браузере), логика — `lib/journal.ts`.
 - Поступление — `app/s/[school]/app/admission` (только при `admission.enabled`), ссылка в UniHelper — `admissionUrl(slug)` из `lib/brand.ts` (`NEXT_PUBLIC_UNIHELPER_URL`). UniHelper сам берёт оформление с `/api/schools/<slug>/brand`; между сервисами ходит только дизайн, данные учеников — нет.
 - Лендинг продукта — `app/page.tsx` + `components/landing/*`; заявка школы — `app/api/lead` + `lib/lead.ts` (уходит в UniHelper `/api/partners`; `LEAD_DRY_RUN=1` — только в лог, для проверок).
+- Роли и кабинеты: ученик `/app`, родитель `/parent`, учитель `/staff` (классный руководитель — `/staff/class/*`), администрация `/admin`, библиотекарь `/library`; вход и выбор роли в демо — `/login`. Меню всех ролей — `components/app/nav.ts` (`NAV`, `ROLE_ROOT`), оболочка — `components/app/Shell.tsx` (`role`, `person`, `headerExtra`).
+- Вся школа: `lib/data/directory.ts` (все классы `data.classes`, персонал с ролями `data.staff`, родитель `data.parent`, персоны демо-входа `data.people`). Общие процессы ролей — `lib/data/processes.ts`: отработки `workOffs`, справки `excuses`, сданные работы `submissions`, уведомления `notifications`, почта `messages`, кружки `clubs`, мероприятия `events`, обратная связь `feedback`; типы — в `lib/data/types.ts` (там же `LessonChange` — замены).
+- Демо-правки: `lib/demo-store.ts` — `useDemoState(key, initial)` и `useDemoCollection(key, seed)` (хранит только изменения поверх демо-данных), ключи — `DEMO_KEYS`. Роли видят правки друг друга в том же браузере (ученик подал справку → классный руководитель её видит). Свои ключи раздела — с префиксом раздела (`lms.*`, `lib.*`, `admin.*`…). Сброс — `/login` → «Сбросить мои демо-правки».
+- Общие компоненты нескольких ролей: `components/inbox/*` (колокольчик, уведомления, почта), `components/excuses/*` (справки), `components/telegram/*` (подключение Telegram, мост мини-приложения), `components/QrCode.tsx` (QR как SVG, серверный).
 - `lib/ctx.ts` — `schoolCtx(params)` для серверных страниц: `{ school, lang, base, data }`.
 - `lib/i18n.ts` — языки ru/uz, `tr(lang, {ru, uz})`, даты `fmtDay`/`fmtDayLong`, `WEEKDAYS`, `plural`.
 - `components/school/` — `SchoolProvider` (`useSchool`, `useT` в клиенте), `ThemeScope`, `Logo`, `Toggles` (язык, тема).
 - `components/app/Shell.tsx` — оболочка кабинета (меню, шапка, нижняя панель на телефоне).
 - `components/ui.tsx` — `PageTitle`, `Card`, `CardHead`, `Empty`, `MarkBadge`, `SubjectDot`, `SubjectIcon`, `Stat`, `LinkTabs`. `components/icons.tsx` — иконки `I.*` (в т. ч. иконки предметов по `subject.icon`).
-- Маршруты: `/` — лендинг продукта; `/s/<slug>` — публичная страница школы; `/s/<slug>/app/*` — кабинет ученика; `/s/<slug>/staff/*` — кабинет учителя; `/api/schools/<slug>/brand` и `/logo.svg` — бренд школы для UniHelper.
+- Маршруты: `/` — лендинг продукта; `/s/<slug>` — публичная страница школы; `/s/<slug>/login` — вход; `/s/<slug>/{app,parent,staff,admin,library}/*` — кабинеты; `/api/schools/<slug>/brand` и `/logo.svg` — бренд школы для UniHelper.
 - `middleware.ts` — поддомены `<slug>.myschool.uz` и свои домены школ → `/s/<slug>`; ссылки строить через `base` из `schoolCtx`/`useSchool`, никогда не писать `/s/<slug>` руками.
 
 ## Правила
@@ -34,6 +38,8 @@ Next.js 15 App Router, TypeScript strict, Tailwind v4, Vitest. Деплой — 
 - Демо-данные явно помечены (плашка в меню, `school.demo`).
 - Оценки — пятибалльные; четвертная — `quarterGrade(average(...))`; контрольные весят вдвое. Средний балл — с запятой (`fmtAvg`).
 - Тесты — Vitest рядом с кодом (`*.test.ts`), для чистой логики.
+- Иконки только из `components/icons.tsx` (`I.*`); своя иконка раздела — через экспортированный `Svg` в файле раздела.
+- Новые зависимости — только при сильной нужде (сейчас: `qrcode`).
 
 ## Новая школа или новый дизайн
 1. Скопировать `schools/chinor.ts` в `schools/<slug>.ts`, поменять тексты и `theme`, добавить в `schools/index.ts`.

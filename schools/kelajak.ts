@@ -1,4 +1,4 @@
-import type { SchoolConfig } from "@/lib/schools/types";
+import { ALL_MODULES, type SchoolConfig } from "@/lib/schools/types";
 
 // Демо-школа: IT-лицей. Тёмная тема, неоновый лайм, моноширинные акценты, «пилюли».
 const kelajak: SchoolConfig = {
@@ -22,7 +22,7 @@ const kelajak: SchoolConfig = {
   grades: [9, 10, 11],
   weekDays: 6,
   grading: "five",
-  modules: ["today", "timetable", "marks", "homework", "attendance", "assistant", "library", "news", "admission"],
+  modules: [...ALL_MODULES],
   admission: { enabled: true },
   theme: {
     primary: "#a3e635",

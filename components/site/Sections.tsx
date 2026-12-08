@@ -81,7 +81,7 @@ export function CabinetSection({ school, lang, base, index }: P & { index: numbe
         />
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {mods.map((m, i) => {
-            const M = MODULES[m];
+            const M = MODULES[m]!;
             return (
               <div key={m} className={`flex gap-4 ${v === "classic" ? "border-b border-line py-4 sm:border-0 sm:py-3" : "card card-pad"}`}>
                 <span className={`flex h-11 w-11 flex-none items-center justify-center rounded-chip ${iconBox(i)}`}>
@@ -106,10 +106,10 @@ export function CabinetSection({ school, lang, base, index }: P & { index: numbe
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Link href={`${base}/app`} className="btn btn-pri">
+            <Link href={`${base}/login`} className="btn btn-pri">
               {t(loginLabel(school))}
             </Link>
-            <Link href={`${base}/staff`} className="btn btn-sec">
+            <Link href={`${base}/login?as=teacher`} className="btn btn-sec">
               {t(FOR_TEACHERS)}
             </Link>
           </div>

@@ -25,10 +25,10 @@ export default function SiteHeader({ school, lang, base, anchors }: { school: Sc
           <div className="ml-auto flex flex-none items-center gap-2">
             <LangSwitch lang={lang} />
             <SchemeToggle slug={school.slug} />
-            <Link href={`${base}/staff`} className="btn btn-ghost hidden xl:inline-flex">
+            <Link href={`${base}/login?as=teacher`} className="btn btn-ghost hidden xl:inline-flex">
               {tr(lang, FOR_TEACHERS)}
             </Link>
-            <Link href={`${base}/app`} className="btn btn-pri hidden sm:inline-flex">
+            <Link href={`${base}/login`} className="btn btn-pri hidden sm:inline-flex">
               {tr(lang, loginLabel(school))}
             </Link>
           </div>

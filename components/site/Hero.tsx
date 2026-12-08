@@ -15,11 +15,11 @@ export default function Hero({ school, lang, base }: { school: SchoolConfig; lan
 
   const ctas = (
     <div className={`flex flex-wrap gap-3 ${v === "classic" ? "justify-center" : ""}`}>
-      <Link href={`${base}/app`} className="btn btn-pri">
+      <Link href={`${base}/login`} className="btn btn-pri">
         {t(loginLabel(school))}
         <I.ArrowRight size={18} />
       </Link>
-      <Link href={`${base}/staff`} className="btn btn-sec">
+      <Link href={`${base}/login?as=teacher`} className="btn btn-sec">
         <I.Table size={18} />
         {t(FOR_TEACHERS)}
       </Link>
